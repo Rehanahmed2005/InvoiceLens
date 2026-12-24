@@ -26,11 +26,23 @@ ITEM = ["sku", "description", "qty", "price", "amount"]
 
 def corpus(n):
     errors = CASES[n % len(CASES)]
-    kind = KINDS[n // len(CASES)]
+    kind = KINDS[(n // len(CASES)) % 3]
     order, doc = case(24 + n, errors, messy=True)
     data = render(doc, 1 + n % 7, kind)
     stress = "native"
-    if kind != "pdf" and n % 4 in (1, 3):
+    if n >= 48 and kind != "pdf":
+        # Frozen second series, kept separate from the scans used to tune the reader.
+        im = Image.open(BytesIO(data)).convert("L")
+        angle = [-0.42, 0.6, -0.75, 0.12][n % 4]
+        width = [1440, 960, 1140, 1320][(n // 4) % 4]
+        shift = (2, 1) if n % 5 == 0 else (0, 0)
+        stress = f"rotation {angle}, shift {shift}, width {width}"
+        im = im.rotate(angle, Image.Resampling.BICUBIC, translate=shift, fillcolor=255)
+        im = im.resize((width, width * 4 // 3))
+        output = BytesIO()
+        im.save(output, "PNG" if kind == "png" else "JPEG", quality=55)
+        data = output.getvalue()
+    elif kind != "pdf" and n % 4 in (1, 3):
         # Simulate a low-resolution copy or a slightly skewed phone scan.
         im = Image.open(BytesIO(data)).convert("L")
         if n % 4 == 1:
@@ -124,7 +136,7 @@ def summarize(rows):
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--gemini", action="store_true", help="Send the synthetic documents to the configured model")
-    p.add_argument("--limit", type=int, choices=range(1, 49))
+    p.add_argument("--limit", type=int, choices=range(1, 97))
     p.add_argument("--export", type=Path, help="Also save source documents, expected values and a blank human audit CSV")
     p.add_argument("--output", type=Path)
     args = p.parse_args()
@@ -132,13 +144,13 @@ def main():
         p.error("Use a key from a free project with billing disabled.")
     if args.export:
         args.export.mkdir(parents=True, exist_ok=True)
-    limit = args.limit or (3 if args.gemini else 48)
+    limit = args.limit or (3 if args.gemini else 96)
     output = args.output or Path(".local/gemini.json" if args.gemini else ".local/results.json")
     output.parent.mkdir(exist_ok=True, parents=True)
     rows = []
     # Interleave formats so even a three-document Gemini smoke run reads one of each.
     for step in range(limit):
-        n = step // 3 + 16 * (step % 3)
+        n = 48 * (step // 48) + (step % 48) // 3 + 16 * (step % 3)
         row = evaluate(n, gemini if args.gemini else local, args.export)
         rows.append(row)
         if args.gemini and row["unreadable"]:
@@ -152,6 +164,9 @@ def main():
     summary.update(reader=os.getenv("GEMINI_MODEL", MODEL) if args.gemini else "Local",
                    formats={k: summarize([x for x in rows if x["file"].endswith(k)])
                             for k in KINDS if any(x["file"].endswith(k) for x in rows)})
+    if len(rows) > 48:
+        summary["development"] = summarize(rows[:48])
+        summary["holdout"] = summarize(rows[48:])
     if not args.gemini:
         summary["ledger"] = replay()
     output.write_text(json.dumps({"summary": summary, "cases": rows}, indent=2) + "\n")

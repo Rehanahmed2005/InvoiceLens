@@ -1,5 +1,6 @@
 """Readers return observations only. The model never sees purchase orders or writes to the ledger."""
 import base64
+import math
 import os
 import re
 import string
@@ -9,7 +10,7 @@ from threading import Lock
 
 import httpx
 import pypdfium2 as pdf
-from PIL import Image, UnidentifiedImageError
+from PIL import Image, ImageFilter, UnidentifiedImageError
 from pydantic import ValidationError
 from reportlab.pdfgen.canvas import Canvas
 
@@ -60,9 +61,28 @@ def preview(data: bytes, mime: str, page: int) -> tuple[bytes, int]:
     return out.getvalue(), count
 
 
-def glyph(image, x, y):
-    cell = image.crop((x, y - 24, x + 18, y + 7))
-    return int.from_bytes(cell.tobytes(), "big")
+def glyph(layers, x, y):
+    box = (x, y - 24, x + 18, y + 7)
+    return int.from_bytes(b"".join(im.crop(box).tobytes() for im in layers), "big")
+
+
+def layers(image):
+    # Compare several intensity levels so slight blur doesn't erase thin strokes.
+    return [image.point(lambda p: p < level, "1") for level in (105, 150, 190, 218)]
+
+
+def deskew(image):
+    """Estimate the slope of the first printed rule from its two ends."""
+    def centre(x):
+        section = image.crop((x - 24, 82, x + 24, 146))
+        profile = section.resize((1, 64), Image.Resampling.BOX).tobytes()
+        weights = [max(0, 220 - v) for v in profile]
+        return sum(i * w for i, w in enumerate(weights)) / max(1, sum(weights))
+
+    slope = (centre(1600) - centre(200)) / 1400
+    if 0.0002 < abs(slope) < 0.03:
+        return image.rotate(math.degrees(math.atan(slope)), Image.Resampling.BICUBIC, fillcolor=255)
+    return image
 
 
 @lru_cache(maxsize=1)
@@ -75,13 +95,17 @@ def alphabet():
     c.drawString(42, 60, chars)
     c.save()
     with pdf.PdfDocument(out.getvalue()) as source:
-        im = source[0].render(scale=3).to_pil().convert("L").point(lambda p: p < 155, "1")
-        return [(glyph(im, 126 + i * 18, 120), ch) for i, ch in enumerate(chars)]
+        im = source[0].render(scale=3).to_pil().convert("L")
+        references = []
+        for bitmap in (im, im.filter(ImageFilter.GaussianBlur(0.85))):
+            images = layers(bitmap)
+            references.extend((glyph(images, 126 + i * 18, 120), ch) for i, ch in enumerate(chars))
+        return references
 
 
 def read_scan(image):
     """Local OCR for the fixed grid on sample scans. Compare pixels by Hamming distance."""
-    image = image.convert("L").resize((1800, 2400)).point(lambda p: p < 155, "1")
+    image = layers(deskew(image.convert("L").resize((1800, 2400))))
     refs = alphabet()
     rows = []
     for base in [240, 258, 276, 294, 312, 384, 414, 444, 474, 504, 534, 590, 622, 654]:
@@ -92,7 +116,7 @@ def read_scan(image):
                 line.append(" ")
                 continue
             distance, ch = min(((pixels ^ ref).bit_count(), ch) for ref, ch in refs)
-            line.append(ch if distance < 22 else "?")
+            line.append(ch if distance < 130 else "?")
         rows.append(space("".join(line)))
     return "\n".join(rows)
 
