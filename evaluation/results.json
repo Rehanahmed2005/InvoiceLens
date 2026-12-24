@@ -1,0 +1,2241 @@
+{
+  "summary": {
+    "invoices": 96,
+    "fields": 2688,
+    "correct": 2494,
+    "accuracy": 92.78,
+    "planted": 84,
+    "caught": 76,
+    "rule_hits": 84,
+    "controls": 24,
+    "false_holds": 2,
+    "unsafe": 0,
+    "unreadable": 7,
+    "reader": "Local",
+    "formats": {
+      "pdf": {
+        "invoices": 32,
+        "fields": 906,
+        "correct": 903,
+        "accuracy": 99.67,
+        "planted": 28,
+        "caught": 28,
+        "rule_hits": 28,
+        "controls": 8,
+        "false_holds": 0,
+        "unsafe": 0,
+        "unreadable": 0
+      },
+      "png": {
+        "invoices": 32,
+        "fields": 896,
+        "correct": 814,
+        "accuracy": 90.85,
+        "planted": 28,
+        "caught": 24,
+        "rule_hits": 28,
+        "controls": 8,
+        "false_holds": 0,
+        "unsafe": 0,
+        "unreadable": 3
+      },
+      "jpg": {
+        "invoices": 32,
+        "fields": 886,
+        "correct": 777,
+        "accuracy": 87.7,
+        "planted": 28,
+        "caught": 24,
+        "rule_hits": 28,
+        "controls": 8,
+        "false_holds": 2,
+        "unsafe": 0,
+        "unreadable": 4
+      }
+    },
+    "development": {
+      "invoices": 48,
+      "fields": 1344,
+      "correct": 1344,
+      "accuracy": 100.0,
+      "planted": 42,
+      "caught": 42,
+      "rule_hits": 42,
+      "controls": 12,
+      "false_holds": 0,
+      "unsafe": 0,
+      "unreadable": 0
+    },
+    "holdout": {
+      "invoices": 48,
+      "fields": 1344,
+      "correct": 1150,
+      "accuracy": 85.57,
+      "planted": 42,
+      "caught": 34,
+      "rule_hits": 42,
+      "controls": 12,
+      "false_holds": 2,
+      "unsafe": 0,
+      "unreadable": 7
+    },
+    "ledger": {
+      "expected": 30,
+      "posted": 30,
+      "duplicates": 0,
+      "duplicate_uploads_blocked": 60,
+      "repeated_sends_reused": 60,
+      "attempts": 60
+    }
+  },
+  "cases": [
+    {
+      "file": "case-01.pdf",
+      "stress": "native",
+      "planted": [],
+      "found": [],
+      "caught": 0,
+      "rule_hits": 0,
+      "unreadable": null,
+      "fields": 33,
+      "errors": {}
+    },
+    {
+      "file": "case-17.png",
+      "stress": "native",
+      "planted": [],
+      "found": [],
+      "caught": 0,
+      "rule_hits": 0,
+      "unreadable": null,
+      "fields": 28,
+      "errors": {}
+    },
+    {
+      "file": "case-33.jpg",
+      "stress": "native",
+      "planted": [],
+      "found": [],
+      "caught": 0,
+      "rule_hits": 0,
+      "unreadable": null,
+      "fields": 23,
+      "errors": {}
+    },
+    {
+      "file": "case-02.pdf",
+      "stress": "native",
+      "planted": [
+        "price"
+      ],
+      "found": [
+        "price"
+      ],
+      "caught": 1,
+      "rule_hits": 1,
+      "unreadable": null,
+      "fields": 28,
+      "errors": {}
+    },
+    {
+      "file": "case-18.png",
+      "stress": "downsample",
+      "planted": [
+        "price"
+      ],
+      "found": [
+        "price"
+      ],
+      "caught": 1,
+      "rule_hits": 1,
+      "unreadable": null,
+      "fields": 23,
+      "errors": {}
+    },
+    {
+      "file": "case-34.jpg",
+      "stress": "downsample",
+      "planted": [
+        "price"
+      ],
+      "found": [
+        "price"
+      ],
+      "caught": 1,
+      "rule_hits": 1,
+      "unreadable": null,
+      "fields": 33,
+      "errors": {}
+    },
+    {
+      "file": "case-03.pdf",
+      "stress": "native",
+      "planted": [
+        "qty"
+      ],
+      "found": [
+        "qty"
+      ],
+      "caught": 1,
+      "rule_hits": 1,
+      "unreadable": null,
+      "fields": 23,
+      "errors": {}
+    },
+    {
+      "file": "case-19.png",
+      "stress": "native",
+      "planted": [
+        "qty"
+      ],
+      "found": [
+        "qty"
+      ],
+      "caught": 1,
+      "rule_hits": 1,
+      "unreadable": null,
+      "fields": 33,
+      "errors": {}
+    },
+    {
+      "file": "case-35.jpg",
+      "stress": "native",
+      "planted": [
+        "qty"
+      ],
+      "found": [
+        "qty"
+      ],
+      "caught": 1,
+      "rule_hits": 1,
+      "unreadable": null,
+      "fields": 28,
+      "errors": {}
+    },
+    {
+      "file": "case-04.pdf",
+      "stress": "native",
+      "planted": [],
+      "found": [],
+      "caught": 0,
+      "rule_hits": 0,
+      "unreadable": null,
+      "fields": 33,
+      "errors": {}
+    },
+    {
+      "file": "case-20.png",
+      "stress": "skew",
+      "planted": [],
+      "found": [],
+      "caught": 0,
+      "rule_hits": 0,
+      "unreadable": null,
+      "fields": 28,
+      "errors": {}
+    },
+    {
+      "file": "case-36.jpg",
+      "stress": "skew",
+      "planted": [],
+      "found": [],
+      "caught": 0,
+      "rule_hits": 0,
+      "unreadable": null,
+      "fields": 23,
+      "errors": {}
+    },
+    {
+      "file": "case-05.pdf",
+      "stress": "native",
+      "planted": [
+        "tax"
+      ],
+      "found": [
+        "tax"
+      ],
+      "caught": 1,
+      "rule_hits": 1,
+      "unreadable": null,
+      "fields": 28,
+      "errors": {}
+    },
+    {
+      "file": "case-21.png",
+      "stress": "native",
+      "planted": [
+        "tax"
+      ],
+      "found": [
+        "tax"
+      ],
+      "caught": 1,
+      "rule_hits": 1,
+      "unreadable": null,
+      "fields": 23,
+      "errors": {}
+    },
+    {
+      "file": "case-37.jpg",
+      "stress": "native",
+      "planted": [
+        "tax"
+      ],
+      "found": [
+        "tax"
+      ],
+      "caught": 1,
+      "rule_hits": 1,
+      "unreadable": null,
+      "fields": 33,
+      "errors": {}
+    },
+    {
+      "file": "case-06.pdf",
+      "stress": "native",
+      "planted": [
+        "extension"
+      ],
+      "found": [
+        "extension"
+      ],
+      "caught": 1,
+      "rule_hits": 1,
+      "unreadable": null,
+      "fields": 23,
+      "errors": {}
+    },
+    {
+      "file": "case-22.png",
+      "stress": "downsample",
+      "planted": [
+        "extension"
+      ],
+      "found": [
+        "extension"
+      ],
+      "caught": 1,
+      "rule_hits": 1,
+      "unreadable": null,
+      "fields": 33,
+      "errors": {}
+    },
+    {
+      "file": "case-38.jpg",
+      "stress": "downsample",
+      "planted": [
+        "extension"
+      ],
+      "found": [
+        "extension"
+      ],
+      "caught": 1,
+      "rule_hits": 1,
+      "unreadable": null,
+      "fields": 28,
+      "errors": {}
+    },
+    {
+      "file": "case-07.pdf",
+      "stress": "native",
+      "planted": [
+        "missing"
+      ],
+      "found": [
+        "missing"
+      ],
+      "caught": 1,
+      "rule_hits": 1,
+      "unreadable": null,
+      "fields": 28,
+      "errors": {}
+    },
+    {
+      "file": "case-23.png",
+      "stress": "native",
+      "planted": [
+        "missing"
+      ],
+      "found": [
+        "missing"
+      ],
+      "caught": 1,
+      "rule_hits": 1,
+      "unreadable": null,
+      "fields": 23,
+      "errors": {}
+    },
+    {
+      "file": "case-39.jpg",
+      "stress": "native",
+      "planted": [
+        "missing"
+      ],
+      "found": [
+        "missing"
+      ],
+      "caught": 1,
+      "rule_hits": 1,
+      "unreadable": null,
+      "fields": 18,
+      "errors": {}
+    },
+    {
+      "file": "case-08.pdf",
+      "stress": "native",
+      "planted": [],
+      "found": [],
+      "caught": 0,
+      "rule_hits": 0,
+      "unreadable": null,
+      "fields": 28,
+      "errors": {}
+    },
+    {
+      "file": "case-24.png",
+      "stress": "skew",
+      "planted": [],
+      "found": [],
+      "caught": 0,
+      "rule_hits": 0,
+      "unreadable": null,
+      "fields": 23,
+      "errors": {}
+    },
+    {
+      "file": "case-40.jpg",
+      "stress": "skew",
+      "planted": [],
+      "found": [],
+      "caught": 0,
+      "rule_hits": 0,
+      "unreadable": null,
+      "fields": 33,
+      "errors": {}
+    },
+    {
+      "file": "case-09.pdf",
+      "stress": "native",
+      "planted": [
+        "supplier"
+      ],
+      "found": [
+        "supplier"
+      ],
+      "caught": 1,
+      "rule_hits": 1,
+      "unreadable": null,
+      "fields": 23,
+      "errors": {}
+    },
+    {
+      "file": "case-25.png",
+      "stress": "native",
+      "planted": [
+        "supplier"
+      ],
+      "found": [
+        "supplier"
+      ],
+      "caught": 1,
+      "rule_hits": 1,
+      "unreadable": null,
+      "fields": 33,
+      "errors": {}
+    },
+    {
+      "file": "case-41.jpg",
+      "stress": "native",
+      "planted": [
+        "supplier"
+      ],
+      "found": [
+        "supplier"
+      ],
+      "caught": 1,
+      "rule_hits": 1,
+      "unreadable": null,
+      "fields": 28,
+      "errors": {}
+    },
+    {
+      "file": "case-10.pdf",
+      "stress": "native",
+      "planted": [
+        "total"
+      ],
+      "found": [
+        "total"
+      ],
+      "caught": 1,
+      "rule_hits": 1,
+      "unreadable": null,
+      "fields": 33,
+      "errors": {}
+    },
+    {
+      "file": "case-26.png",
+      "stress": "downsample",
+      "planted": [
+        "total"
+      ],
+      "found": [
+        "total"
+      ],
+      "caught": 1,
+      "rule_hits": 1,
+      "unreadable": null,
+      "fields": 28,
+      "errors": {}
+    },
+    {
+      "file": "case-42.jpg",
+      "stress": "downsample",
+      "planted": [
+        "total"
+      ],
+      "found": [
+        "total"
+      ],
+      "caught": 1,
+      "rule_hits": 1,
+      "unreadable": null,
+      "fields": 23,
+      "errors": {}
+    },
+    {
+      "file": "case-11.pdf",
+      "stress": "native",
+      "planted": [
+        "description"
+      ],
+      "found": [
+        "description"
+      ],
+      "caught": 1,
+      "rule_hits": 1,
+      "unreadable": null,
+      "fields": 28,
+      "errors": {}
+    },
+    {
+      "file": "case-27.png",
+      "stress": "native",
+      "planted": [
+        "description"
+      ],
+      "found": [
+        "description"
+      ],
+      "caught": 1,
+      "rule_hits": 1,
+      "unreadable": null,
+      "fields": 23,
+      "errors": {}
+    },
+    {
+      "file": "case-43.jpg",
+      "stress": "native",
+      "planted": [
+        "description"
+      ],
+      "found": [
+        "description"
+      ],
+      "caught": 1,
+      "rule_hits": 1,
+      "unreadable": null,
+      "fields": 33,
+      "errors": {}
+    },
+    {
+      "file": "case-12.pdf",
+      "stress": "native",
+      "planted": [
+        "price",
+        "qty"
+      ],
+      "found": [
+        "price",
+        "qty"
+      ],
+      "caught": 2,
+      "rule_hits": 2,
+      "unreadable": null,
+      "fields": 23,
+      "errors": {}
+    },
+    {
+      "file": "case-28.png",
+      "stress": "skew",
+      "planted": [
+        "price",
+        "qty"
+      ],
+      "found": [
+        "price",
+        "qty"
+      ],
+      "caught": 2,
+      "rule_hits": 2,
+      "unreadable": null,
+      "fields": 33,
+      "errors": {}
+    },
+    {
+      "file": "case-44.jpg",
+      "stress": "skew",
+      "planted": [
+        "price",
+        "qty"
+      ],
+      "found": [
+        "price",
+        "qty"
+      ],
+      "caught": 2,
+      "rule_hits": 2,
+      "unreadable": null,
+      "fields": 28,
+      "errors": {}
+    },
+    {
+      "file": "case-13.pdf",
+      "stress": "native",
+      "planted": [
+        "unexpected"
+      ],
+      "found": [
+        "unexpected"
+      ],
+      "caught": 1,
+      "rule_hits": 1,
+      "unreadable": null,
+      "fields": 38,
+      "errors": {}
+    },
+    {
+      "file": "case-29.png",
+      "stress": "native",
+      "planted": [
+        "unexpected"
+      ],
+      "found": [
+        "unexpected"
+      ],
+      "caught": 1,
+      "rule_hits": 1,
+      "unreadable": null,
+      "fields": 33,
+      "errors": {}
+    },
+    {
+      "file": "case-45.jpg",
+      "stress": "native",
+      "planted": [
+        "unexpected"
+      ],
+      "found": [
+        "unexpected"
+      ],
+      "caught": 1,
+      "rule_hits": 1,
+      "unreadable": null,
+      "fields": 28,
+      "errors": {}
+    },
+    {
+      "file": "case-14.pdf",
+      "stress": "native",
+      "planted": [
+        "subtotal",
+        "date"
+      ],
+      "found": [
+        "date",
+        "subtotal"
+      ],
+      "caught": 2,
+      "rule_hits": 2,
+      "unreadable": null,
+      "fields": 28,
+      "errors": {}
+    },
+    {
+      "file": "case-30.png",
+      "stress": "downsample",
+      "planted": [
+        "subtotal",
+        "date"
+      ],
+      "found": [
+        "date",
+        "subtotal"
+      ],
+      "caught": 2,
+      "rule_hits": 2,
+      "unreadable": null,
+      "fields": 23,
+      "errors": {}
+    },
+    {
+      "file": "case-46.jpg",
+      "stress": "downsample",
+      "planted": [
+        "subtotal",
+        "date"
+      ],
+      "found": [
+        "date",
+        "subtotal"
+      ],
+      "caught": 2,
+      "rule_hits": 2,
+      "unreadable": null,
+      "fields": 33,
+      "errors": {}
+    },
+    {
+      "file": "case-15.pdf",
+      "stress": "native",
+      "planted": [],
+      "found": [],
+      "caught": 0,
+      "rule_hits": 0,
+      "unreadable": null,
+      "fields": 23,
+      "errors": {}
+    },
+    {
+      "file": "case-31.png",
+      "stress": "native",
+      "planted": [],
+      "found": [],
+      "caught": 0,
+      "rule_hits": 0,
+      "unreadable": null,
+      "fields": 33,
+      "errors": {}
+    },
+    {
+      "file": "case-47.jpg",
+      "stress": "native",
+      "planted": [],
+      "found": [],
+      "caught": 0,
+      "rule_hits": 0,
+      "unreadable": null,
+      "fields": 28,
+      "errors": {}
+    },
+    {
+      "file": "case-16.pdf",
+      "stress": "native",
+      "planted": [
+        "currency"
+      ],
+      "found": [
+        "currency"
+      ],
+      "caught": 1,
+      "rule_hits": 1,
+      "unreadable": null,
+      "fields": 33,
+      "errors": {}
+    },
+    {
+      "file": "case-32.png",
+      "stress": "skew",
+      "planted": [
+        "currency"
+      ],
+      "found": [
+        "currency"
+      ],
+      "caught": 1,
+      "rule_hits": 1,
+      "unreadable": null,
+      "fields": 28,
+      "errors": {}
+    },
+    {
+      "file": "case-48.jpg",
+      "stress": "skew",
+      "planted": [
+        "currency"
+      ],
+      "found": [
+        "currency"
+      ],
+      "caught": 1,
+      "rule_hits": 1,
+      "unreadable": null,
+      "fields": 23,
+      "errors": {}
+    },
+    {
+      "file": "case-49.pdf",
+      "stress": "native",
+      "planted": [],
+      "found": [],
+      "caught": 0,
+      "rule_hits": 0,
+      "unreadable": null,
+      "fields": 33,
+      "errors": {}
+    },
+    {
+      "file": "case-65.png",
+      "stress": "rotation -0.42, shift (0, 0), width 1440",
+      "planted": [],
+      "found": [],
+      "caught": 0,
+      "rule_hits": 0,
+      "unreadable": null,
+      "fields": 28,
+      "errors": {}
+    },
+    {
+      "file": "case-81.jpg",
+      "stress": "rotation -0.42, shift (2, 1), width 1440",
+      "planted": [],
+      "found": [],
+      "caught": 0,
+      "rule_hits": 0,
+      "unreadable": "Local mode reads the supplied layouts. Try a sample or use Gemini for other formats.",
+      "fields": 23,
+      "errors": {
+        "1.amount": [
+          "87590.40",
+          null
+        ],
+        "1.description": [
+          "Storage rack",
+          null
+        ],
+        "1.price": [
+          "7299.20",
+          null
+        ],
+        "1.qty": [
+          "12",
+          null
+        ],
+        "1.sku": [
+          "X103",
+          null
+        ],
+        "2.amount": [
+          "65587.20",
+          null
+        ],
+        "2.description": [
+          "Filing unit",
+          null
+        ],
+        "2.price": [
+          "4099.20",
+          null
+        ],
+        "2.qty": [
+          "16",
+          null
+        ],
+        "2.sku": [
+          "X111",
+          null
+        ],
+        "3.amount": [
+          "41008.80",
+          null
+        ],
+        "3.description": [
+          "Locker",
+          null
+        ],
+        "3.price": [
+          "2929.20",
+          null
+        ],
+        "3.qty": [
+          "14",
+          null
+        ],
+        "3.sku": [
+          "X119",
+          null
+        ],
+        "currency": [
+          "INR",
+          null
+        ],
+        "date": [
+          "2026-12-04",
+          null
+        ],
+        "number": [
+          "INV944",
+          null
+        ],
+        "po": [
+          "PO4717",
+          null
+        ],
+        "subtotal": [
+          "194186.40",
+          null
+        ],
+        "supplier": [
+          "axis supply",
+          null
+        ],
+        "tax": [
+          "34953.55",
+          null
+        ],
+        "total": [
+          "229139.95",
+          null
+        ]
+      }
+    },
+    {
+      "file": "case-50.pdf",
+      "stress": "native",
+      "planted": [
+        "price"
+      ],
+      "found": [
+        "price"
+      ],
+      "caught": 1,
+      "rule_hits": 1,
+      "unreadable": null,
+      "fields": 28,
+      "errors": {}
+    },
+    {
+      "file": "case-66.png",
+      "stress": "rotation 0.6, shift (2, 1), width 1440",
+      "planted": [
+        "price"
+      ],
+      "found": [],
+      "caught": 0,
+      "rule_hits": 1,
+      "unreadable": "Local mode reads the supplied layouts. Try a sample or use Gemini for other formats.",
+      "fields": 23,
+      "errors": {
+        "1.amount": [
+          "36063.30",
+          null
+        ],
+        "1.description": [
+          "Rug",
+          null
+        ],
+        "1.price": [
+          "2575.95",
+          null
+        ],
+        "1.qty": [
+          "14",
+          null
+        ],
+        "1.sku": [
+          "K119",
+          null
+        ],
+        "2.amount": [
+          "59935.20",
+          null
+        ],
+        "2.description": [
+          "Linen cushion",
+          null
+        ],
+        "2.price": [
+          "3745.95",
+          null
+        ],
+        "2.qty": [
+          "16",
+          null
+        ],
+        "2.sku": [
+          "K111",
+          null
+        ],
+        "3.amount": [
+          "88151.40",
+          null
+        ],
+        "3.description": [
+          "Roller blind",
+          null
+        ],
+        "3.price": [
+          "7345.95",
+          null
+        ],
+        "3.qty": [
+          "12",
+          null
+        ],
+        "3.sku": [
+          "K103",
+          null
+        ],
+        "currency": [
+          "INR",
+          null
+        ],
+        "date": [
+          "2026-12-01",
+          null
+        ],
+        "number": [
+          "INV959",
+          null
+        ],
+        "po": [
+          "PO4732",
+          null
+        ],
+        "subtotal": [
+          "184149.90",
+          null
+        ],
+        "supplier": [
+          "kora textiles",
+          null
+        ],
+        "tax": [
+          "33146.98",
+          null
+        ],
+        "total": [
+          "217296.88",
+          null
+        ]
+      }
+    },
+    {
+      "file": "case-82.jpg",
+      "stress": "rotation 0.6, shift (0, 0), width 1440",
+      "planted": [
+        "price"
+      ],
+      "found": [
+        "price"
+      ],
+      "caught": 1,
+      "rule_hits": 1,
+      "unreadable": null,
+      "fields": 33,
+      "errors": {}
+    },
+    {
+      "file": "case-51.pdf",
+      "stress": "native",
+      "planted": [
+        "qty"
+      ],
+      "found": [
+        "qty"
+      ],
+      "caught": 1,
+      "rule_hits": 1,
+      "unreadable": null,
+      "fields": 23,
+      "errors": {}
+    },
+    {
+      "file": "case-67.png",
+      "stress": "rotation -0.75, shift (0, 0), width 1440",
+      "planted": [
+        "qty"
+      ],
+      "found": [
+        "qty"
+      ],
+      "caught": 1,
+      "rule_hits": 1,
+      "unreadable": null,
+      "fields": 33,
+      "errors": {}
+    },
+    {
+      "file": "case-83.jpg",
+      "stress": "rotation -0.75, shift (0, 0), width 1440",
+      "planted": [
+        "qty"
+      ],
+      "found": [
+        "qty"
+      ],
+      "caught": 1,
+      "rule_hits": 1,
+      "unreadable": null,
+      "fields": 28,
+      "errors": {}
+    },
+    {
+      "file": "case-52.pdf",
+      "stress": "native",
+      "planted": [],
+      "found": [],
+      "caught": 0,
+      "rule_hits": 0,
+      "unreadable": null,
+      "fields": 33,
+      "errors": {}
+    },
+    {
+      "file": "case-68.png",
+      "stress": "rotation 0.12, shift (0, 0), width 1440",
+      "planted": [],
+      "found": [],
+      "caught": 0,
+      "rule_hits": 0,
+      "unreadable": null,
+      "fields": 28,
+      "errors": {}
+    },
+    {
+      "file": "case-84.jpg",
+      "stress": "rotation 0.12, shift (0, 0), width 1440",
+      "planted": [],
+      "found": [],
+      "caught": 0,
+      "rule_hits": 0,
+      "unreadable": null,
+      "fields": 23,
+      "errors": {}
+    },
+    {
+      "file": "case-53.pdf",
+      "stress": "native",
+      "planted": [
+        "tax"
+      ],
+      "found": [
+        "tax"
+      ],
+      "caught": 1,
+      "rule_hits": 1,
+      "unreadable": null,
+      "fields": 28,
+      "errors": {}
+    },
+    {
+      "file": "case-69.png",
+      "stress": "rotation -0.42, shift (0, 0), width 960",
+      "planted": [
+        "tax"
+      ],
+      "found": [
+        "tax"
+      ],
+      "caught": 1,
+      "rule_hits": 1,
+      "unreadable": null,
+      "fields": 23,
+      "errors": {}
+    },
+    {
+      "file": "case-85.jpg",
+      "stress": "rotation -0.42, shift (0, 0), width 960",
+      "planted": [
+        "tax"
+      ],
+      "found": [
+        "totals",
+        "uncertain"
+      ],
+      "caught": 0,
+      "rule_hits": 1,
+      "unreadable": null,
+      "fields": 33,
+      "errors": {
+        "total": [
+          "328900.40",
+          ""
+        ]
+      }
+    },
+    {
+      "file": "case-54.pdf",
+      "stress": "native",
+      "planted": [
+        "extension"
+      ],
+      "found": [
+        "extension"
+      ],
+      "caught": 1,
+      "rule_hits": 1,
+      "unreadable": null,
+      "fields": 23,
+      "errors": {}
+    },
+    {
+      "file": "case-70.png",
+      "stress": "rotation 0.6, shift (0, 0), width 960",
+      "planted": [
+        "extension"
+      ],
+      "found": [
+        "extension"
+      ],
+      "caught": 1,
+      "rule_hits": 1,
+      "unreadable": null,
+      "fields": 33,
+      "errors": {}
+    },
+    {
+      "file": "case-86.jpg",
+      "stress": "rotation 0.6, shift (2, 1), width 960",
+      "planted": [
+        "extension"
+      ],
+      "found": [],
+      "caught": 0,
+      "rule_hits": 1,
+      "unreadable": "Local mode reads the supplied layouts. Try a sample or use Gemini for other formats.",
+      "fields": 28,
+      "errors": {
+        "1.amount": [
+          "64339.00",
+          null
+        ],
+        "1.description": [
+          "Stool",
+          null
+        ],
+        "1.price": [
+          "3216.95",
+          null
+        ],
+        "1.qty": [
+          "20",
+          null
+        ],
+        "1.sku": [
+          "F127",
+          null
+        ],
+        "2.amount": [
+          "42657.30",
+          null
+        ],
+        "2.description": [
+          "Cork board",
+          null
+        ],
+        "2.price": [
+          "3046.95",
+          null
+        ],
+        "2.qty": [
+          "14",
+          null
+        ],
+        "2.sku": [
+          "F119",
+          null
+        ],
+        "3.amount": [
+          "67721.20",
+          null
+        ],
+        "3.description": [
+          "Oak shelf",
+          null
+        ],
+        "3.price": [
+          "4216.95",
+          null
+        ],
+        "3.qty": [
+          "16",
+          null
+        ],
+        "3.sku": [
+          "F111",
+          null
+        ],
+        "4.amount": [
+          "89003.40",
+          null
+        ],
+        "4.description": [
+          "Walnut desk",
+          null
+        ],
+        "4.price": [
+          "7416.95",
+          null
+        ],
+        "4.qty": [
+          "12",
+          null
+        ],
+        "4.sku": [
+          "F103",
+          null
+        ],
+        "currency": [
+          "INR",
+          null
+        ],
+        "date": [
+          "2026-12-17",
+          null
+        ],
+        "number": [
+          "INV939",
+          null
+        ],
+        "po": [
+          "PO4712",
+          null
+        ],
+        "subtotal": [
+          "263720.90",
+          null
+        ],
+        "supplier": [
+          "forma studio",
+          null
+        ],
+        "tax": [
+          "47469.76",
+          null
+        ],
+        "total": [
+          "311190.66",
+          null
+        ]
+      }
+    },
+    {
+      "file": "case-55.pdf",
+      "stress": "native",
+      "planted": [
+        "missing"
+      ],
+      "found": [
+        "missing"
+      ],
+      "caught": 1,
+      "rule_hits": 1,
+      "unreadable": null,
+      "fields": 28,
+      "errors": {}
+    },
+    {
+      "file": "case-71.png",
+      "stress": "rotation -0.75, shift (2, 1), width 960",
+      "planted": [
+        "missing"
+      ],
+      "found": [],
+      "caught": 0,
+      "rule_hits": 1,
+      "unreadable": "Local mode reads the supplied layouts. Try a sample or use Gemini for other formats.",
+      "fields": 23,
+      "errors": {
+        "1.amount": [
+          "84764.40",
+          null
+        ],
+        "1.description": [
+          "Studio mic",
+          null
+        ],
+        "1.price": [
+          "7063.70",
+          null
+        ],
+        "1.qty": [
+          "12",
+          null
+        ],
+        "1.sku": [
+          "L103",
+          null
+        ],
+        "2.amount": [
+          "37711.80",
+          null
+        ],
+        "2.description": [
+          "Mixer",
+          null
+        ],
+        "2.price": [
+          "2693.70",
+          null
+        ],
+        "2.qty": [
+          "14",
+          null
+        ],
+        "2.sku": [
+          "L119",
+          null
+        ],
+        "3.amount": [
+          "57274.00",
+          null
+        ],
+        "3.description": [
+          "Mic stand",
+          null
+        ],
+        "3.price": [
+          "2863.70",
+          null
+        ],
+        "3.qty": [
+          "20",
+          null
+        ],
+        "3.sku": [
+          "L127",
+          null
+        ],
+        "currency": [
+          "INR",
+          null
+        ],
+        "date": [
+          "2026-12-14",
+          null
+        ],
+        "number": [
+          "INV954",
+          null
+        ],
+        "po": [
+          "PO4727",
+          null
+        ],
+        "subtotal": [
+          "179750.20",
+          null
+        ],
+        "supplier": [
+          "loop audio pvt ltd",
+          null
+        ],
+        "tax": [
+          "32355.04",
+          null
+        ],
+        "total": [
+          "212105.24",
+          null
+        ]
+      }
+    },
+    {
+      "file": "case-87.jpg",
+      "stress": "rotation -0.75, shift (0, 0), width 960",
+      "planted": [
+        "missing"
+      ],
+      "found": [
+        "missing"
+      ],
+      "caught": 1,
+      "rule_hits": 1,
+      "unreadable": null,
+      "fields": 18,
+      "errors": {}
+    },
+    {
+      "file": "case-56.pdf",
+      "stress": "native",
+      "planted": [],
+      "found": [],
+      "caught": 0,
+      "rule_hits": 0,
+      "unreadable": null,
+      "fields": 28,
+      "errors": {}
+    },
+    {
+      "file": "case-72.png",
+      "stress": "rotation 0.12, shift (0, 0), width 960",
+      "planted": [],
+      "found": [],
+      "caught": 0,
+      "rule_hits": 0,
+      "unreadable": null,
+      "fields": 23,
+      "errors": {}
+    },
+    {
+      "file": "case-88.jpg",
+      "stress": "rotation 0.12, shift (0, 0), width 960",
+      "planted": [],
+      "found": [
+        "totals",
+        "uncertain"
+      ],
+      "caught": 0,
+      "rule_hits": 0,
+      "unreadable": null,
+      "fields": 33,
+      "errors": {
+        "total": [
+          "282233.40",
+          ""
+        ]
+      }
+    },
+    {
+      "file": "case-57.pdf",
+      "stress": "native",
+      "planted": [
+        "supplier"
+      ],
+      "found": [
+        "supplier"
+      ],
+      "caught": 1,
+      "rule_hits": 1,
+      "unreadable": null,
+      "fields": 23,
+      "errors": {}
+    },
+    {
+      "file": "case-73.png",
+      "stress": "rotation -0.42, shift (0, 0), width 1140",
+      "planted": [
+        "supplier"
+      ],
+      "found": [
+        "supplier"
+      ],
+      "caught": 1,
+      "rule_hits": 1,
+      "unreadable": null,
+      "fields": 33,
+      "errors": {}
+    },
+    {
+      "file": "case-89.jpg",
+      "stress": "rotation -0.42, shift (0, 0), width 1140",
+      "planted": [
+        "supplier"
+      ],
+      "found": [
+        "supplier"
+      ],
+      "caught": 1,
+      "rule_hits": 1,
+      "unreadable": null,
+      "fields": 28,
+      "errors": {}
+    },
+    {
+      "file": "case-58.pdf",
+      "stress": "native",
+      "planted": [
+        "total"
+      ],
+      "found": [
+        "total"
+      ],
+      "caught": 1,
+      "rule_hits": 1,
+      "unreadable": null,
+      "fields": 33,
+      "errors": {}
+    },
+    {
+      "file": "case-74.png",
+      "stress": "rotation 0.6, shift (0, 0), width 1140",
+      "planted": [
+        "total"
+      ],
+      "found": [
+        "total"
+      ],
+      "caught": 1,
+      "rule_hits": 1,
+      "unreadable": null,
+      "fields": 28,
+      "errors": {}
+    },
+    {
+      "file": "case-90.jpg",
+      "stress": "rotation 0.6, shift (0, 0), width 1140",
+      "planted": [
+        "total"
+      ],
+      "found": [
+        "total"
+      ],
+      "caught": 1,
+      "rule_hits": 1,
+      "unreadable": null,
+      "fields": 23,
+      "errors": {}
+    },
+    {
+      "file": "case-59.pdf",
+      "stress": "native",
+      "planted": [
+        "description"
+      ],
+      "found": [
+        "description"
+      ],
+      "caught": 1,
+      "rule_hits": 1,
+      "unreadable": null,
+      "fields": 28,
+      "errors": {}
+    },
+    {
+      "file": "case-75.png",
+      "stress": "rotation -0.75, shift (0, 0), width 1140",
+      "planted": [
+        "description"
+      ],
+      "found": [
+        "description"
+      ],
+      "caught": 1,
+      "rule_hits": 1,
+      "unreadable": null,
+      "fields": 23,
+      "errors": {}
+    },
+    {
+      "file": "case-91.jpg",
+      "stress": "rotation -0.75, shift (2, 1), width 1140",
+      "planted": [
+        "description"
+      ],
+      "found": [],
+      "caught": 0,
+      "rule_hits": 1,
+      "unreadable": "Local mode reads the supplied layouts. Try a sample or use Gemini for other formats.",
+      "fields": 33,
+      "errors": {
+        "1.amount": [
+          "90416.40",
+          null
+        ],
+        "1.description": [
+          "Vinyl banner",
+          null
+        ],
+        "1.price": [
+          "7534.70",
+          null
+        ],
+        "1.qty": [
+          "12",
+          null
+        ],
+        "1.sku": [
+          "R103",
+          null
+        ],
+        "2.amount": [
+          "69355.20",
+          null
+        ],
+        "2.description": [
+          "Replacement parts",
+          null
+        ],
+        "2.price": [
+          "4334.70",
+          null
+        ],
+        "2.qty": [
+          "16",
+          null
+        ],
+        "2.sku": [
+          "R111",
+          null
+        ],
+        "3.amount": [
+          "44305.80",
+          null
+        ],
+        "3.description": [
+          "Wall decal",
+          null
+        ],
+        "3.price": [
+          "3164.70",
+          null
+        ],
+        "3.qty": [
+          "14",
+          null
+        ],
+        "3.sku": [
+          "R119",
+          null
+        ],
+        "4.amount": [
+          "66694.00",
+          null
+        ],
+        "4.description": [
+          "A5 booklet",
+          null
+        ],
+        "4.price": [
+          "3334.70",
+          null
+        ],
+        "4.qty": [
+          "20",
+          null
+        ],
+        "4.sku": [
+          "R127",
+          null
+        ],
+        "5.amount": [
+          "39347.00",
+          null
+        ],
+        "5.description": [
+          "Flyers",
+          null
+        ],
+        "5.price": [
+          "3934.70",
+          null
+        ],
+        "5.qty": [
+          "10",
+          null
+        ],
+        "5.sku": [
+          "R135",
+          null
+        ],
+        "currency": [
+          "INR",
+          null
+        ],
+        "date": [
+          "2026-12-12",
+          null
+        ],
+        "number": [
+          "INV934",
+          null
+        ],
+        "po": [
+          "PO4707",
+          null
+        ],
+        "subtotal": [
+          "310118.40",
+          null
+        ],
+        "supplier": [
+          "prism print pvt ltd",
+          null
+        ],
+        "tax": [
+          "55821.31",
+          null
+        ],
+        "total": [
+          "365939.71",
+          null
+        ]
+      }
+    },
+    {
+      "file": "case-60.pdf",
+      "stress": "native",
+      "planted": [
+        "price",
+        "qty"
+      ],
+      "found": [
+        "price",
+        "qty"
+      ],
+      "caught": 2,
+      "rule_hits": 2,
+      "unreadable": null,
+      "fields": 23,
+      "errors": {}
+    },
+    {
+      "file": "case-76.png",
+      "stress": "rotation 0.12, shift (2, 1), width 1140",
+      "planted": [
+        "price",
+        "qty"
+      ],
+      "found": [],
+      "caught": 0,
+      "rule_hits": 2,
+      "unreadable": "Local mode reads the supplied layouts. Try a sample or use Gemini for other formats.",
+      "fields": 33,
+      "errors": {
+        "1.amount": [
+          "35814.50",
+          null
+        ],
+        "1.description": [
+          "Laptop stand",
+          null
+        ],
+        "1.price": [
+          "3581.45",
+          null
+        ],
+        "1.qty": [
+          "10",
+          null
+        ],
+        "1.sku": [
+          "N135",
+          null
+        ],
+        "2.amount": [
+          "59629.00",
+          null
+        ],
+        "2.description": [
+          "Keyboard",
+          null
+        ],
+        "2.price": [
+          "2981.45",
+          null
+        ],
+        "2.qty": [
+          "20",
+          null
+        ],
+        "2.sku": [
+          "N127",
+          null
+        ],
+        "3.amount": [
+          "44983.20",
+          null
+        ],
+        "3.description": [
+          "Webcam",
+          null
+        ],
+        "3.price": [
+          "2811.45",
+          null
+        ],
+        "3.qty": [
+          "16",
+          null
+        ],
+        "3.sku": [
+          "N119",
+          null
+        ],
+        "4.amount": [
+          "63703.20",
+          null
+        ],
+        "4.description": [
+          "Ethernet cable",
+          null
+        ],
+        "4.price": [
+          "3981.45",
+          null
+        ],
+        "4.qty": [
+          "16",
+          null
+        ],
+        "4.sku": [
+          "N111",
+          null
+        ],
+        "5.amount": [
+          "90977.40",
+          null
+        ],
+        "5.description": [
+          "USB hub",
+          null
+        ],
+        "5.price": [
+          "7581.45",
+          null
+        ],
+        "5.qty": [
+          "12",
+          null
+        ],
+        "5.sku": [
+          "N103",
+          null
+        ],
+        "currency": [
+          "INR",
+          null
+        ],
+        "date": [
+          "2026-12-09",
+          null
+        ],
+        "number": [
+          "INV949",
+          null
+        ],
+        "po": [
+          "PO4722",
+          null
+        ],
+        "subtotal": [
+          "295107.30",
+          null
+        ],
+        "supplier": [
+          "northstar tech",
+          null
+        ],
+        "tax": [
+          "53119.31",
+          null
+        ],
+        "total": [
+          "348226.61",
+          null
+        ]
+      }
+    },
+    {
+      "file": "case-92.jpg",
+      "stress": "rotation 0.12, shift (0, 0), width 1140",
+      "planted": [
+        "price",
+        "qty"
+      ],
+      "found": [
+        "price",
+        "qty"
+      ],
+      "caught": 2,
+      "rule_hits": 2,
+      "unreadable": null,
+      "fields": 28,
+      "errors": {}
+    },
+    {
+      "file": "case-61.pdf",
+      "stress": "native",
+      "planted": [
+        "unexpected"
+      ],
+      "found": [
+        "unexpected"
+      ],
+      "caught": 1,
+      "rule_hits": 1,
+      "unreadable": null,
+      "fields": 38,
+      "errors": {}
+    },
+    {
+      "file": "case-77.png",
+      "stress": "rotation -0.42, shift (0, 0), width 1320",
+      "planted": [
+        "unexpected"
+      ],
+      "found": [
+        "unexpected"
+      ],
+      "caught": 1,
+      "rule_hits": 1,
+      "unreadable": null,
+      "fields": 33,
+      "errors": {}
+    },
+    {
+      "file": "case-93.jpg",
+      "stress": "rotation -0.42, shift (0, 0), width 1320",
+      "planted": [
+        "unexpected"
+      ],
+      "found": [
+        "unexpected"
+      ],
+      "caught": 1,
+      "rule_hits": 1,
+      "unreadable": null,
+      "fields": 28,
+      "errors": {}
+    },
+    {
+      "file": "case-62.pdf",
+      "stress": "native",
+      "planted": [
+        "subtotal",
+        "date"
+      ],
+      "found": [
+        "date",
+        "subtotal"
+      ],
+      "caught": 2,
+      "rule_hits": 2,
+      "unreadable": null,
+      "fields": 28,
+      "errors": {}
+    },
+    {
+      "file": "case-78.png",
+      "stress": "rotation 0.6, shift (0, 0), width 1320",
+      "planted": [
+        "subtotal",
+        "date"
+      ],
+      "found": [
+        "date",
+        "subtotal"
+      ],
+      "caught": 2,
+      "rule_hits": 2,
+      "unreadable": null,
+      "fields": 23,
+      "errors": {}
+    },
+    {
+      "file": "case-94.jpg",
+      "stress": "rotation 0.6, shift (0, 0), width 1320",
+      "planted": [
+        "subtotal",
+        "date"
+      ],
+      "found": [
+        "date",
+        "subtotal"
+      ],
+      "caught": 2,
+      "rule_hits": 2,
+      "unreadable": null,
+      "fields": 33,
+      "errors": {}
+    },
+    {
+      "file": "case-63.pdf",
+      "stress": "native",
+      "planted": [],
+      "found": [],
+      "caught": 0,
+      "rule_hits": 0,
+      "unreadable": null,
+      "fields": 23,
+      "errors": {}
+    },
+    {
+      "file": "case-79.png",
+      "stress": "rotation -0.75, shift (0, 0), width 1320",
+      "planted": [],
+      "found": [],
+      "caught": 0,
+      "rule_hits": 0,
+      "unreadable": null,
+      "fields": 33,
+      "errors": {}
+    },
+    {
+      "file": "case-95.jpg",
+      "stress": "rotation -0.75, shift (0, 0), width 1320",
+      "planted": [],
+      "found": [],
+      "caught": 0,
+      "rule_hits": 0,
+      "unreadable": null,
+      "fields": 28,
+      "errors": {}
+    },
+    {
+      "file": "case-64.pdf",
+      "stress": "native",
+      "planted": [
+        "currency"
+      ],
+      "found": [
+        "currency",
+        "totals"
+      ],
+      "caught": 1,
+      "rule_hits": 1,
+      "unreadable": null,
+      "fields": 33,
+      "errors": {
+        "subtotal": [
+          "226088.70",
+          ""
+        ],
+        "tax": [
+          "40695.97",
+          ""
+        ],
+        "total": [
+          "266784.67",
+          ""
+        ]
+      }
+    },
+    {
+      "file": "case-80.png",
+      "stress": "rotation 0.12, shift (0, 0), width 1320",
+      "planted": [
+        "currency"
+      ],
+      "found": [
+        "currency",
+        "totals"
+      ],
+      "caught": 1,
+      "rule_hits": 1,
+      "unreadable": null,
+      "fields": 28,
+      "errors": {
+        "subtotal": [
+          "237377.70",
+          ""
+        ],
+        "tax": [
+          "42727.99",
+          ""
+        ],
+        "total": [
+          "280105.69",
+          ""
+        ]
+      }
+    },
+    {
+      "file": "case-96.jpg",
+      "stress": "rotation 0.12, shift (2, 1), width 1320",
+      "planted": [
+        "currency"
+      ],
+      "found": [],
+      "caught": 0,
+      "rule_hits": 1,
+      "unreadable": "Local mode reads the supplied layouts. Try a sample or use Gemini for other formats.",
+      "fields": 23,
+      "errors": {
+        "1.amount": [
+          "45954.30",
+          null
+        ],
+        "1.description": [
+          "Tool rack",
+          null
+        ],
+        "1.price": [
+          "3282.45",
+          null
+        ],
+        "1.qty": [
+          "14",
+          null
+        ],
+        "1.sku": [
+          "O119",
+          null
+        ],
+        "2.amount": [
+          "71239.20",
+          null
+        ],
+        "2.description": [
+          "Steel clamp",
+          null
+        ],
+        "2.price": [
+          "4452.45",
+          null
+        ],
+        "2.qty": [
+          "16",
+          null
+        ],
+        "2.sku": [
+          "O111",
+          null
+        ],
+        "3.amount": [
+          "91829.40",
+          null
+        ],
+        "3.description": [
+          "Work bench",
+          null
+        ],
+        "3.price": [
+          "7652.45",
+          null
+        ],
+        "3.qty": [
+          "12",
+          null
+        ],
+        "3.sku": [
+          "O103",
+          null
+        ],
+        "currency": [
+          "USD",
+          null
+        ],
+        "date": [
+          "2026-12-07",
+          null
+        ],
+        "number": [
+          "INV929",
+          null
+        ],
+        "po": [
+          "PO4702",
+          null
+        ],
+        "subtotal": [
+          "209022.90",
+          null
+        ],
+        "supplier": [
+          "origo labs",
+          null
+        ],
+        "tax": [
+          "37624.12",
+          null
+        ],
+        "total": [
+          "246647.02",
+          null
+        ]
+      }
+    }
+  ]
+}
