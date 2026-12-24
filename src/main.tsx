@@ -13,7 +13,7 @@ const destinations = [
   {id:'',name:'Invoices',Icon:Inbox}, {id:'orders',name:'Purchase orders',Icon:Files},
   {id:'ledger',name:'Accounting',Icon:BookOpen}, {id:'results',name:'Evaluation',Icon:ChartNoAxesColumn},
 ]
-const onPhone = matchMedia('(max-width: 60rem)')
+const onPhone = matchMedia('screen and (max-width: 60rem)')
 const current = ()=> new URLSearchParams(location.search)
 function App() {
   const [data,setData] = useState<Workspace>()
