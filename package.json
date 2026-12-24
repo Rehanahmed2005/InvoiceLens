@@ -1,0 +1,15 @@
+{
+  "name": "invoicelens",
+  "version": "1.0.0",
+  "type": "module",
+  "private": true,
+  "scripts": {"build": "tsc --noEmit && vite build", "dev": "vite"},
+  "dependencies": {
+    "@astryxdesign/core": "0.7.33", "@stylexjs/stylex": "0.19.2",
+    "react": "19.3.1", "react-dom": "19.3.1", "lucide-react": "0.453.0"
+  },
+  "devDependencies": {
+    "@astryxdesign/cli": "0.7.33", "@types/react": "19.3.4", "@types/react-dom": "19.3.0",
+    "typescript": "5.9.3", "vite": "7.3.8", "playwright-core": "1.66.1"
+  }
+}
