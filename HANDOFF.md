@@ -60,7 +60,9 @@ Open [http://127.0.0.1:8040](http://127.0.0.1:8040). Interactive API docs are at
 
 The original Mac had a working Python 3.14.0 environment for lite mode, built assets and cached packages. The earlier browser attempt used Node 22.17.0. Check the active shell's versions. The restricted setup relied on local caches and existing Python packages, so a fresh network install remains untested. At handoff `psycopg` was missing from `.venv`. Keep `.env`, `.local/`, `.venv/`, `node_modules/`, `dist/`, tool caches and study records out of Git. The repository tracks a template at [.env.example](.env.example).
 
-**Local configuration at handoff** — A local ignored `.env` appeared and the tracked template showed as deleted in the working tree during documentation. Both were left untouched. Check current status before editing. The committed example is available via `git show HEAD:.env.example`. Never overwrite an existing `.env` or stage its contents.
+**Check local configuration before staging.** The committed rules ignore `.env` and track `.env.example`. During handoff the original workspace acquired three uncommitted changes. The example was deleted locally, `.gitignore` was modified and `.env` appeared as an **untracked file that Git would allow into a commit**. These changes were left untouched. The private key should be rotated before use because it was visible in editor inspection output. No key was included in the handoff.
+
+Check `git status -sb` and `git check-ignore -q .env` again. The latter should exit zero. Preserve local edits, stage specific paths only and verify the staged filenames. Never stage or print `.env`. Read the original template with `git show HEAD:.env.example` if it is missing locally.
 
 ## Two-minute demo on fresh data
 
