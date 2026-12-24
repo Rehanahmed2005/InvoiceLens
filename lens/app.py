@@ -5,7 +5,7 @@ from typing import Literal
 
 from dotenv import load_dotenv
 from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile
-from fastapi.responses import JSONResponse, Response
+from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 from starlette.middleware.trustedhost import TrustedHostMiddleware
@@ -71,15 +71,19 @@ def create_app(database=None, seed=True, purchase_orders=None):
             samples=[path.name for path in FILES[len(SCENARIOS):]],
             results=json.loads(report.read_text())["summary"] if report.exists() else None)
 
+    @app.get("/api/report")
+    def report():
+        return FileResponse(ROOT / "evaluation/results.json", filename="invoicelens-results.json")
+
     @app.post("/api/invoices")
     async def upload(file: UploadFile = File(), mode: Literal["local", "gemini"] = Form("local")):
         return await agent.ingest(await file.read(MAX_BYTES + 1), file.filename or "invoice", mode)
 
-    @app.post("/api/samples/{index}")
-    async def sample(index: int):
-        if index < 0 or index >= len(FILES):
+    @app.post("/api/samples/{name}")
+    async def sample(name: str):
+        if name not in {p.name for p in FILES}:
             raise HTTPException(404, "No such sample")
-        path = FILES[index]
+        path = ROOT / "samples" / name
         return await agent.ingest(path.read_bytes(), path.name)
 
     @app.get("/api/invoices/{invoice_id}/preview")
