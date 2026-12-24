@@ -25,6 +25,12 @@ class Checks(unittest.TestCase):
         for bad in ["NaN", "1e3", "-12", "1,34", "1.005", "Infinity", ""]:
             self.assertEqual(numeric(bad), "")
 
+    def test_oversized_quantity_is_held(self):
+        doc, order = example()
+        doc.lines[0].qty = "99999999999999"
+        doc.lines[0].price = "99999999999999"
+        self.assertIn("incomplete", {x["code"] for x in check(normalize(doc), order)})
+
     def test_recompute_even_with_no_order(self):
         doc, _ = example()
         doc.lines[0].amount, doc.total = "980", "999"

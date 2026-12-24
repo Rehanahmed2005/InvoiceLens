@@ -39,7 +39,9 @@ def inspect(data: bytes) -> str:
                 raise DocumentError("Choose a single image under 20 megapixels.")
             mime = Image.MIME[im.format]
             im.verify()
-            return mime
+        with Image.open(BytesIO(data), formats=["PNG", "JPEG"]) as im:
+            im.load()
+        return mime
     except (pdf.PdfiumError, UnidentifiedImageError, OSError, SyntaxError, Image.DecompressionBombError) as err:
         raise DocumentError("Choose a readable, unlocked PDF, PNG or JPEG.") from err
 
@@ -206,7 +208,10 @@ def gemini(data: bytes, mime: str) -> Invoice:
             raise DocumentError("Gemini could not finish reading the invoice. No invoice was posted.")
         parts = candidate["content"]["parts"]
         answer = "".join(p["text"] for p in parts if not p.get("thought"))
-        return Invoice.model_validate_json(answer)
+        result = Invoice.model_validate_json(answer)
+        if "uncertain" not in result.model_fields_set:
+            raise DocumentError("Gemini omitted its uncertainty check. Verify the original and retry.")
+        return result
     except DocumentError:
         raise
     except (httpx.HTTPError, KeyError, ValueError, IndexError, TypeError, AttributeError) as err:

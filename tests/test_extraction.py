@@ -1,6 +1,5 @@
 import os
 import unittest
-from pathlib import Path
 from unittest.mock import Mock, patch
 
 from evaluation.fixtures import case, render
@@ -43,6 +42,10 @@ class Readers(unittest.TestCase):
             send.return_value.json.return_value = response
             with self.assertRaises(DocumentError):
                 gemini(b"input", "image/png")
+        candidate["content"]["parts"][0]["text"] = invoice.model_dump_json(exclude={"uncertain"})
+        send.return_value.json.return_value = {"candidates": [candidate]}
+        with self.assertRaisesRegex(DocumentError, "uncertainty"):
+            gemini(b"input", "image/png")
         send.return_value = Mock(status_code=429)
         with self.assertRaisesRegex(DocumentError, "quota"):
             gemini(b"input", "image/png")

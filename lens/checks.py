@@ -76,7 +76,8 @@ def numeric(value: str, quantity=False) -> str:
     if not re.fullmatch(r"(?:\d+|\d{1,3}(?:,\d{3})+|\d{1,2}(?:,\d{2})+,\d{3})(?:\.\d{1,2})?", value, re.ASCII):
         return ""
     plain = value.replace(",", "")
-    if len(plain) > 14:
+    # Keep products within the decimal context before rounding to paise.
+    if len(plain) > (10 if quantity else 14):
         return ""
     amount = D(plain)
     if quantity:
