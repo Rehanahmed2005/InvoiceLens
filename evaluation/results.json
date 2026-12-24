@@ -88,6 +88,13 @@
       "attempts": 60
     }
   },
+  "versions": {
+    "python": "3.14.0",
+    "pillow": "12.3.0",
+    "pypdfium2": "5.13.0",
+    "pdfium": "153.0.7999.0",
+    "reportlab": "4.4.9"
+  },
   "cases": [
     {
       "file": "case-01.pdf",

@@ -3,12 +3,15 @@ import argparse
 import csv
 import json
 import os
+import platform
 from io import BytesIO
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from fastapi.testclient import TestClient
-from PIL import Image, ImageFilter
+from PIL import Image, ImageFilter, __version__ as pillow_version
+from pypdfium2.version import PDFIUM_INFO, PYPDFIUM_INFO
+from reportlab import Version as reportlab_version
 
 from lens.app import create_app
 from lens.checks import Invoice, Order, check, identifier, normalize, vendor
@@ -73,21 +76,30 @@ def evaluate(n, reader, export=None):
     name = f"case-{n + 1:02}.{kind}"
     if export:
         (export / name).write_bytes(data)
-        (export / f"case-{n + 1:02}.json").write_text(json.dumps({"order": order, "invoice": doc}, indent=2))
     expected, actual, failure = flatten(doc), {}, None
     po = Order(**order)
-    with_truth = {x["code"] for x in check(Invoice(**doc), po)}
-    flags = set()
+    expected_locations = {(x["code"], x["row"]) for x in check(Invoice(**doc), po)}
+    with_truth = {code for code, _ in expected_locations}
+    flags, matches = set(), set()
+    observations, findings = None, []
     try:
         invoice = normalize(reader(data, inspect(data)))
-        actual = flatten(invoice.model_dump())
-        flags = {x["code"] for x in check(invoice, po)}
+        observations = invoice.model_dump()
+        actual = flatten(observations)
+        findings = check(invoice, po)
+        flags = {x["code"] for x in findings}
+        matches = {code for code, row in expected_locations if code in errors
+                   and any(f["code"] == code and f["row"] == row for f in findings)}
     except DocumentError as err:
         failure = str(err)
+    if export:
+        record = dict(order=order, expected=doc, observed=observations, planted=errors,
+                      findings=findings, read_error=failure)
+        (export / f"case-{n + 1:02}.json").write_text(json.dumps(record, indent=2) + "\n")
     misses = {k: [expected.get(k), actual.get(k)] for k in sorted(actual.keys() | expected.keys())
               if actual.get(k) != expected.get(k)}
     return dict(file=name, stress=stress, planted=errors, found=sorted(flags),
-                caught=len(set(errors) & flags), rule_hits=len(set(errors) & with_truth),
+                caught=len(matches), rule_hits=len(set(errors) & with_truth),
                 unreadable=failure, fields=len(actual.keys() | expected.keys()), errors=misses)
 
 
@@ -144,6 +156,8 @@ def main():
         p.error("Use a key from a free project with billing disabled.")
     if args.export:
         args.export.mkdir(parents=True, exist_ok=True)
+        if any(args.export.iterdir()):
+            p.error("Use a new or empty export directory to protect existing audit records.")
     limit = args.limit or (3 if args.gemini else 96)
     output = args.output or Path(".local/gemini.json" if args.gemini else ".local/results.json")
     output.parent.mkdir(exist_ok=True, parents=True)
@@ -169,7 +183,9 @@ def main():
         summary["holdout"] = summarize(rows[48:])
     if not args.gemini:
         summary["ledger"] = replay()
-    output.write_text(json.dumps({"summary": summary, "cases": rows}, indent=2) + "\n")
+    versions = dict(python=platform.python_version(), pillow=pillow_version,
+                    pypdfium2=str(PYPDFIUM_INFO), pdfium=str(PDFIUM_INFO), reportlab=reportlab_version)
+    output.write_text(json.dumps({"summary": summary, "versions": versions, "cases": rows}, indent=2) + "\n")
     print(json.dumps(summary, indent=2))
     print(f"Saved {output}")
     if len(rows) < limit:

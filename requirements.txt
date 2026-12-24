@@ -1,9 +1,10 @@
 fastapi>=0.119,<1
+pydantic>=2.11,<3
 uvicorn>=0.34,<1
 httpx>=0.28,<1
 psycopg[binary]>=3.2,<4
-pypdfium2>=5,<6
-reportlab>=4.4,<5
-pillow>=11,<13
+pypdfium2==5.13.0
+reportlab==4.4.9
+pillow==12.3.0
 python-multipart>=0.0.20,<1
 python-dotenv>=1.1,<2
