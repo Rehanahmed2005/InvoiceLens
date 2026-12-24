@@ -1,0 +1,34 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")"
+umask 077
+mkdir -p .local
+if [[ ! -x .venv/bin/python ]]; then
+  if command -v uv >/dev/null; then
+    uv venv --python '>=3.11,<3.15'
+  else
+    python3 -m venv .venv
+  fi
+fi
+py=.venv/bin/python
+"$py" -c 'import sys; assert sys.version_info >= (3, 11), "Use Python 3.11 or newer"'
+deps="fastapi, uvicorn, httpx, pypdfium2, reportlab, PIL, python_multipart, dotenv"
+case " $* " in
+  *" --lite "*) ;;
+  *) deps="$deps, psycopg" ;;
+esac
+if ! "$py" -c "import $deps" 2>/dev/null || [[ requirements.txt -nt .local/dependencies && -e .local/dependencies ]]; then
+  if command -v uv >/dev/null; then
+    uv pip install --python "$py" -r requirements.txt
+  else
+    "$py" -m pip install -r requirements.txt
+  fi
+  touch .local/dependencies
+fi
+if [[ ! -x node_modules/.bin/vite || package-lock.json -nt node_modules/.package-lock.json ]]; then
+  npm ci --no-audit --no-fund
+fi
+if [[ ! -f dist/index.html || -n "$(find src public index.html vite.config.ts package-lock.json -newer dist/index.html -print -quit)" ]]; then
+  npm run build
+fi
+exec "$py" -m lens.launch "$@"

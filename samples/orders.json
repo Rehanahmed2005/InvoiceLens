@@ -1,0 +1,446 @@
+[
+  {
+    "po": "PO-4821",
+    "supplier": "Meridian Office",
+    "currency": "INR",
+    "date": "2026-12-12",
+    "lines": [
+      {
+        "sku": "M103",
+        "description": "Ergonomic chair",
+        "qty": "8",
+        "price": "4850.00",
+        "amount": "38800.00"
+      },
+      {
+        "sku": "M111",
+        "description": "Monitor arm",
+        "qty": "12",
+        "price": "1650.00",
+        "amount": "19800.00"
+      },
+      {
+        "sku": "M119",
+        "description": "Cable tray",
+        "qty": "10",
+        "price": "480.00",
+        "amount": "4800.00"
+      },
+      {
+        "sku": "M127",
+        "description": "Desk mat",
+        "qty": "16",
+        "price": "650.00",
+        "amount": "10400.00"
+      },
+      {
+        "sku": "M135",
+        "description": "Task lamp",
+        "qty": "6",
+        "price": "1250.00",
+        "amount": "7500.00"
+      }
+    ],
+    "tax_rate": "18"
+  },
+  {
+    "po": "PO-4820",
+    "supplier": "Forma Studio",
+    "currency": "INR",
+    "date": "2026-12-11",
+    "lines": [
+      {
+        "sku": "F103",
+        "description": "Walnut desk",
+        "qty": "9",
+        "price": "4873.55",
+        "amount": "43861.95"
+      },
+      {
+        "sku": "F111",
+        "description": "Oak shelf",
+        "qty": "13",
+        "price": "1673.55",
+        "amount": "21756.15"
+      },
+      {
+        "sku": "F119",
+        "description": "Cork board",
+        "qty": "11",
+        "price": "503.55",
+        "amount": "5539.05"
+      },
+      {
+        "sku": "F127",
+        "description": "Stool",
+        "qty": "17",
+        "price": "673.55",
+        "amount": "11450.35"
+      }
+    ],
+    "tax_rate": "18"
+  },
+  {
+    "po": "PO-4819",
+    "supplier": "Arc Lighting",
+    "currency": "INR",
+    "date": "2026-12-10",
+    "lines": [
+      {
+        "sku": "A103",
+        "description": "Pendant light",
+        "qty": "10",
+        "price": "4897.10",
+        "amount": "48971.00"
+      },
+      {
+        "sku": "A111",
+        "description": "Light strip",
+        "qty": "14",
+        "price": "1697.10",
+        "amount": "23759.40"
+      },
+      {
+        "sku": "A119",
+        "description": "LED bulb",
+        "qty": "12",
+        "price": "527.10",
+        "amount": "6325.20"
+      }
+    ],
+    "tax_rate": "18"
+  },
+  {
+    "po": "PO-4818",
+    "supplier": "Northstar Tech",
+    "currency": "INR",
+    "date": "2026-12-09",
+    "lines": [
+      {
+        "sku": "N103",
+        "description": "USB hub",
+        "qty": "11",
+        "price": "4920.65",
+        "amount": "54127.15"
+      },
+      {
+        "sku": "N111",
+        "description": "Ethernet cable",
+        "qty": "15",
+        "price": "1720.65",
+        "amount": "25809.75"
+      },
+      {
+        "sku": "N119",
+        "description": "Webcam",
+        "qty": "13",
+        "price": "550.65",
+        "amount": "7158.45"
+      },
+      {
+        "sku": "N127",
+        "description": "Keyboard",
+        "qty": "19",
+        "price": "720.65",
+        "amount": "13692.35"
+      },
+      {
+        "sku": "N135",
+        "description": "Laptop stand",
+        "qty": "9",
+        "price": "1320.65",
+        "amount": "11885.85"
+      }
+    ],
+    "tax_rate": "18"
+  },
+  {
+    "po": "PO-4817",
+    "supplier": "Paper & Co",
+    "currency": "INR",
+    "date": "2026-12-08",
+    "lines": [
+      {
+        "sku": "P103",
+        "description": "Sketchbook",
+        "qty": "12",
+        "price": "4944.20",
+        "amount": "59330.40"
+      },
+      {
+        "sku": "P111",
+        "description": "Letterhead pack",
+        "qty": "16",
+        "price": "1744.20",
+        "amount": "27907.20"
+      },
+      {
+        "sku": "P119",
+        "description": "Card stock",
+        "qty": "14",
+        "price": "574.20",
+        "amount": "8038.80"
+      },
+      {
+        "sku": "P127",
+        "description": "Kraft box",
+        "qty": "20",
+        "price": "744.20",
+        "amount": "14884.00"
+      }
+    ],
+    "tax_rate": "18"
+  },
+  {
+    "po": "PO-4816",
+    "supplier": "Kora Textiles",
+    "currency": "INR",
+    "date": "2026-12-07",
+    "lines": [
+      {
+        "sku": "K103",
+        "description": "Roller blind",
+        "qty": "8",
+        "price": "4967.75",
+        "amount": "39742.00"
+      },
+      {
+        "sku": "K111",
+        "description": "Linen cushion",
+        "qty": "12",
+        "price": "1767.75",
+        "amount": "21213.00"
+      },
+      {
+        "sku": "K119",
+        "description": "Rug",
+        "qty": "10",
+        "price": "597.75",
+        "amount": "5977.50"
+      }
+    ],
+    "tax_rate": "18"
+  },
+  {
+    "po": "PO-4815",
+    "supplier": "Prism Print",
+    "currency": "INR",
+    "date": "2026-12-06",
+    "lines": [
+      {
+        "sku": "R103",
+        "description": "Vinyl banner",
+        "qty": "9",
+        "price": "4991.30",
+        "amount": "44921.70"
+      },
+      {
+        "sku": "R111",
+        "description": "Acrylic sign",
+        "qty": "13",
+        "price": "1791.30",
+        "amount": "23286.90"
+      },
+      {
+        "sku": "R119",
+        "description": "Wall decal",
+        "qty": "11",
+        "price": "621.30",
+        "amount": "6834.30"
+      },
+      {
+        "sku": "R127",
+        "description": "A5 booklet",
+        "qty": "17",
+        "price": "791.30",
+        "amount": "13452.10"
+      },
+      {
+        "sku": "R135",
+        "description": "Flyers",
+        "qty": "7",
+        "price": "1391.30",
+        "amount": "9739.10"
+      }
+    ],
+    "tax_rate": "18"
+  },
+  {
+    "po": "PO-4814",
+    "supplier": "Terra Works",
+    "currency": "INR",
+    "date": "2026-12-05",
+    "lines": [
+      {
+        "sku": "T103",
+        "description": "Ceramic planter",
+        "qty": "10",
+        "price": "5014.85",
+        "amount": "50148.50"
+      },
+      {
+        "sku": "T111",
+        "description": "Clay bowl",
+        "qty": "14",
+        "price": "1814.85",
+        "amount": "25407.90"
+      },
+      {
+        "sku": "T119",
+        "description": "Flower pot",
+        "qty": "12",
+        "price": "644.85",
+        "amount": "7738.20"
+      },
+      {
+        "sku": "T127",
+        "description": "Porcelain vase",
+        "qty": "18",
+        "price": "814.85",
+        "amount": "14667.30"
+      }
+    ],
+    "tax_rate": "18"
+  },
+  {
+    "po": "PO-4813",
+    "supplier": "Axis Supply",
+    "currency": "INR",
+    "date": "2026-12-04",
+    "lines": [
+      {
+        "sku": "X103",
+        "description": "Storage rack",
+        "qty": "11",
+        "price": "5038.40",
+        "amount": "55422.40"
+      },
+      {
+        "sku": "X111",
+        "description": "Filing unit",
+        "qty": "15",
+        "price": "1838.40",
+        "amount": "27576.00"
+      },
+      {
+        "sku": "X119",
+        "description": "Locker",
+        "qty": "13",
+        "price": "668.40",
+        "amount": "8689.20"
+      }
+    ],
+    "tax_rate": "18"
+  },
+  {
+    "po": "PO-4812",
+    "supplier": "Sona Ceramics",
+    "currency": "INR",
+    "date": "2026-12-03",
+    "lines": [
+      {
+        "sku": "S103",
+        "description": "Glazed tile",
+        "qty": "12",
+        "price": "5061.95",
+        "amount": "60743.40"
+      },
+      {
+        "sku": "S111",
+        "description": "Stone slab",
+        "qty": "16",
+        "price": "1861.95",
+        "amount": "29791.20"
+      },
+      {
+        "sku": "S119",
+        "description": "Tile adhesive",
+        "qty": "14",
+        "price": "691.95",
+        "amount": "9687.30"
+      },
+      {
+        "sku": "S127",
+        "description": "Grout box",
+        "qty": "20",
+        "price": "861.95",
+        "amount": "17239.00"
+      },
+      {
+        "sku": "S135",
+        "description": "Sealer",
+        "qty": "10",
+        "price": "1461.95",
+        "amount": "14619.50"
+      }
+    ],
+    "tax_rate": "18"
+  },
+  {
+    "po": "PO-4811",
+    "supplier": "Loop Audio",
+    "currency": "INR",
+    "date": "2026-12-02",
+    "lines": [
+      {
+        "sku": "L103",
+        "description": "Studio mic",
+        "qty": "8",
+        "price": "5085.50",
+        "amount": "40684.00"
+      },
+      {
+        "sku": "L111",
+        "description": "Headphones",
+        "qty": "12",
+        "price": "1885.50",
+        "amount": "22626.00"
+      },
+      {
+        "sku": "L119",
+        "description": "Mixer",
+        "qty": "10",
+        "price": "715.50",
+        "amount": "7155.00"
+      },
+      {
+        "sku": "L127",
+        "description": "Mic stand",
+        "qty": "16",
+        "price": "885.50",
+        "amount": "14168.00"
+      }
+    ],
+    "tax_rate": "18"
+  },
+  {
+    "po": "PO-4810",
+    "supplier": "Origo Labs",
+    "currency": "INR",
+    "date": "2026-12-01",
+    "lines": [
+      {
+        "sku": "O103",
+        "description": "Work bench",
+        "qty": "9",
+        "price": "5109.05",
+        "amount": "45981.45"
+      },
+      {
+        "sku": "O111",
+        "description": "Steel clamp",
+        "qty": "13",
+        "price": "1909.05",
+        "amount": "24817.65"
+      },
+      {
+        "sku": "O119",
+        "description": "Tool rack",
+        "qty": "11",
+        "price": "739.05",
+        "amount": "8129.55"
+      }
+    ],
+    "tax_rate": "18"
+  }
+]

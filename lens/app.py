@@ -10,14 +10,15 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
-from evaluation.fixtures import SCENARIOS, SUPPLIERS, case
 from .agent import Agent
-from .checks import Order
+from .orders import read_orders
 from .extract import MAX_BYTES, DocumentError, preview
 from .store import ROOT, Store
 
 load_dotenv(ROOT / ".env")
-FILES = sorted((ROOT / "samples").glob("INV-*"), reverse=True)
+SAMPLES = ROOT / "samples"
+FILES = [SAMPLES / f"INV-{n}.pdf" for n in range(1048, 1038, -1)]
+EXAMPLES = ["INV-1038.pdf", "INV-1037.png"]
 
 
 class Decision(BaseModel):
@@ -31,11 +32,14 @@ def create_app(database=None, seed=True, purchase_orders=None):
 
     @asynccontextmanager
     async def lifespan(app):
-        orders = purchase_orders if purchase_orders is not None else [
-            Order(**case(i)[0]) for i in range(len(SUPPLIERS))]
-        store.setup(orders)
+        if purchase_orders is None:
+            extra = ROOT / ".local/orders.json"
+            files = [SAMPLES / "orders.json"] + ([extra] if extra.exists() else [])
+            store.setup(read_orders(*files))
+        else:
+            store.setup(purchase_orders)
         if seed:
-            for path in reversed(FILES[:len(SCENARIOS)]):
+            for path in reversed(FILES):
                 await agent.ingest(path.read_bytes(), path.name)
         yield
 
@@ -68,7 +72,7 @@ def create_app(database=None, seed=True, purchase_orders=None):
         report = ROOT / "evaluation/results.json"
         return store.workspace() | dict(
             gemini=bool(os.getenv("GEMINI_API_KEY")), database="SQLite" if store.sqlite else "PostgreSQL",
-            samples=[path.name for path in FILES[len(SCENARIOS):]],
+            samples=EXAMPLES,
             results=json.loads(report.read_text())["summary"] if report.exists() else None)
 
     @app.get("/api/report")
@@ -81,9 +85,9 @@ def create_app(database=None, seed=True, purchase_orders=None):
 
     @app.post("/api/samples/{name}")
     async def sample(name: str):
-        if name not in {p.name for p in FILES}:
+        if name not in EXAMPLES:
             raise HTTPException(404, "No such sample")
-        path = ROOT / "samples" / name
+        path = SAMPLES / name
         return await agent.ingest(path.read_bytes(), path.name)
 
     @app.get("/api/invoices/{invoice_id}/preview")

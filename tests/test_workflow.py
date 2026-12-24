@@ -93,3 +93,15 @@ class Workflow(unittest.TestCase):
                 result = app.get("/api/workspace").json()
                 self.assertEqual(len(result["invoices"]), 10)
                 self.assertEqual(len(result["bills"]), 6)
+
+    def test_ui_examples_and_report(self):
+        samples = self.workspace()["samples"]
+        for path in samples:
+            url = "/api/samples/" + path
+            self.assertFalse(self.client.post(url).json()["duplicate"])
+            self.assertTrue(self.client.post(url).json()["duplicate"])
+        state = self.workspace()
+        self.assertEqual({i["status"] for i in state["invoices"]}, {"posted", "review"})
+        self.assertEqual(len(state["bills"]), 1)
+        self.assertEqual(self.client.get("/api/report").json()["summary"], state["results"])
+        self.assertEqual(self.client.post("/api/samples/orders.json").status_code, 404)

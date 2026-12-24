@@ -1,4 +1,5 @@
 """Synthetic vendor invoices. Ground truth is calculated in integer paise, independently of the checker."""
+import json
 from datetime import date, timedelta
 from io import BytesIO
 from pathlib import Path
@@ -147,6 +148,8 @@ def render(doc, style=0, kind="pdf"):
 def samples():
     dest = Path("samples")
     dest.mkdir(exist_ok=True)
+    orders = [case(n)[0] for n in range(len(SUPPLIERS))]
+    (dest / "orders.json").write_text(json.dumps(orders, indent=2) + "\n")
     for n, errors in enumerate(SCENARIOS + [("price",), ()]):
         _, doc = case(n, errors)
         ext = "png" if n == 11 else "pdf"
