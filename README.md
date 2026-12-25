@@ -1,14 +1,14 @@
 # InvoiceLens
 
-A local invoice review agent for a small purchasing team. It reads a supplier bill, checks each item against a purchase order, and sends approved bills to a test accounting API. Reviewers can inspect the original document, see exactly what changed and record a decision.
+An invoice arrives with a blank purchase order number. InvoiceLens can search the supplier’s orders, compare the items and check for an existing bill. A reviewer sees which records Gemini consulted, what matched and which decision still needs a person.
 
-**Python / FastAPI · PostgreSQL · Gemini API · React / TypeScript**
+**Python · FastAPI · PostgreSQL · Gemini function calling · React · TypeScript**
 
-![InvoiceLens showing an extra two cable trays and a higher chair price on INV-1048](docs/inbox.png)
+![A live Gemini run found PO-4811, compared four lines and checked the test ledger](docs/investigation.png)
 
-## Run it
+## Run locally
 
-Use macOS or Linux with Python 3.11–3.14, Node 22.13+ with npm, and PostgreSQL 15+ with its server tools on PATH. The launcher uses uv when available and falls back to venv and pip. The initial dependency install needs internet access.
+Use macOS or Linux, Python 3.11–3.14, Node 22.13+ with npm and PostgreSQL 15+ with `initdb` and `pg_ctl` on `PATH`. Initial installation needs internet access. The launcher uses uv when available and falls back to venv and pip.
 
 ```sh
 git clone https://github.com/Rehanahmed2005/InvoiceLens.git
@@ -16,77 +16,52 @@ cd InvoiceLens
 ./start
 ```
 
-Open [InvoiceLens](http://127.0.0.1:8040). **No Gemini key is needed for the demo.** Stop with Ctrl+C. The launcher initializes a private PostgreSQL cluster under `.local/postgres` on its own Unix socket. It leaves other servers alone. You can supply a dedicated empty database through `DATABASE_URL` in `.env` instead.
+Open [InvoiceLens](http://127.0.0.1:8040) and stop with Ctrl+C. The launcher manages a private PostgreSQL cluster in `.local/postgres` on its own Unix socket. A dedicated empty `DATABASE_URL` in `.env` overrides it. For a separate SQLite demo without PostgreSQL, run `./start --lite`.
 
-For a quick run without a PostgreSQL server, use `./start --lite`. This stores a separate SQLite database at `.local/demo.db`. Both modes seed ten invoices and twelve orders on first use. Restarting preserves decisions. All invoice and accounting data in the demo is synthetic.
+Both modes seed ten invoices and twelve orders. Restarting preserves decisions. **No key is required** to try the local checker, review invoices or explore recorded Gemini calls in **Evaluation**.
 
-| Command | Purpose |
-|---|---|
-| `./start --check` | Initialize PostgreSQL and check the built application without opening a web port |
-| `./start --lite --check` | Check the portable demo in process |
-| `./start --port 8042` | Run on a different loopback port |
-| `.venv/bin/python -m unittest discover -v` | Test arithmetic, input validation, review decisions, duplicate handling, recovery and scoring |
-| `.venv/bin/python -m evaluation.run` | Rebuild the 96-document benchmark and write `.local/results.json` |
-| `npm run test:browser` | Run the isolated Chrome scenario, with Chrome installed and port 18040 free |
+## A two-minute demo
 
-## A two-minute walkthrough
+1. Open **Evaluation → Missing PO** and expand each evidence row. This is a saved live run on synthetic data. Two orders shared a supplier and one matched every line.
+2. Open **INV-1048**. Meridian Office billed ₹5,250 per chair against ₹4,850 and billed 12 cable trays against 10 ordered. The excess is ₹4,908.80 including tax. Toggle **Differences only** and inspect **View original**. A reviewer can accept a commercial change with a note. **INV-1046** has a tax error that blocks posting.
+3. With [Gemini configured](#optional-gemini-setup), choose **Upload invoice → Missing order number → Run with Gemini**. Watch the actual calls for INV-1051. Expand the cited records and confirm the proposed link only if supported. **Accounting** shows the resulting test receipt. **Activity** keeps the review note.
+4. Try **Possible second bill**. INV-1049 has a different number from a posted bill for the same order. Look for the original receipt. Uploading an identical file returns the existing invoice immediately.
+5. **Different product name** tests an approved alias. Try this before posting the matching scan INV-1037. They intentionally share PO-4810 and only one bill can claim an order. Use a fresh demo database for a clean repeat.
 
-1. Open **INV-1048**. Meridian Office charged ₹5,250 per chair instead of ₹4,850 and billed 12 cable trays against an order for 10. The difference is **₹4,908.80 including tax**. Select **Differences only** and compare **View original** with **PO-4821**.
-2. Reject the bill with a reason, or approve a simulated amendment. An approval creates a receipt under **Accounting**. **Activity** preserves the findings and decision.
-3. Open **INV-1046**. Its tax differs from the order rate. The application requires a correction before posting.
-4. Choose **Upload invoice** and try **INV-1037.png**. Its matching lines post automatically. Try the same scan again. The existing record opens and the ledger count stays the same. **INV-1038.pdf** offers a fresh price exception.
-5. Open **Evaluation** for measured results and download the case-level report.
+![The invoice inbox with two highlighted differences and a Gemini investigation action](docs/inbox.png)
 
-The [sample documents and purchase orders](samples/) are included. For additional orders, copy the shape of [orders.json](samples/orders.json) into a new `.local/orders.json` array and restart. Use new order numbers, unique SKUs, ISO dates, INR and decimal strings. The loader validates extensions. Imported orders are immutable so later edits cannot silently change a past decision.
+## What makes the decisions
 
-## What runs where
+- **Read.** The local reader extracts single-page PDF text and recognizes the sample scans using fixed-grid OCR. The optional Gemini reader accepts other layouts and PDFs up to eight pages. Both produce the same validated invoice schema.
+- **Verify.** [Python checks](lens/checks.py) normalize names, dates and amounts, join by SKU and independently recompute extensions, subtotal, tax and total with Decimal arithmetic. Clean invoices normally post immediately. Select **Investigate before posting** to hold a clean invoice for a separate investigation.
+- **Investigate.** On an explicit request, [Gemini](lens/investigate.py) selects [read-only tools](lens/evidence.py) and can adapt its next calls to evidence it receives. The server streams calls and results, validates the cited outcome and renders an explanation from verified records. A run has at most six model requests, eight evidence calls and a 90-second budget. Private model reasoning is excluded.
+- **Decide.** Only a clean held match with a verified comparison and ledger check can post automatically after investigation. Recovered PO links and approved catalogue aliases require a person to confirm the exact proposal with a reason. Ambiguous matches, unresolved calculations and related receipts remain on hold.
+- **Post.** The [mock accounting API](lens/accounting.py) looks up receipts before writing and verifies the stored approval. Unique constraints cover the file digest, supplier and invoice identity, order claim and ledger entry. A retry can recover a lost receipt. No real payments are possible.
 
-```mermaid
-flowchart LR
-  A[PDF or image] --> B{Reader}
-  B -->|Local| C[PDF text or grid OCR]
-  B -->|Opt in| D[Gemini structured output]
-  C --> E[Normalize and check]
-  D --> E
-  P[(Purchase orders)] --> E
-  E -->|All checks pass| G[Approved]
-  E -->|Findings| F[Review]
-  F -->|Documented exception| G
-  F -->|Reject| R[Request correction]
-  G --> H[Look up bill]
-  H -->|Absent| I[Create bill]
-  H -->|Exists| J[Reuse receipt]
-  I --> J
-```
-
-- **Reading.** The local reader extracts PDF text and recognizes the fixed-pitch fields on sample scans with Pillow and PDFium. It estimates skew from the printed rule and compares glyphs at several brightness thresholds. Other layouts and longer PDFs use the optional Gemini reader. The model sees the document and a transcription schema. It has no accounting tools or order data.
-- **Checking.** [The checker](lens/checks.py) normalizes supplier aliases, identifiers, dates, quantities and rupee amounts. It joins by SKU, independently computes line extensions, sums the printed lines, checks tax against the order rate, and reconciles the invoice total using decimal arithmetic. The demo models one full order per invoice. It does not allocate partial deliveries, discounts or multiple tax rates.
-- **Review.** A person may accept a quantity or unit-price exception with a reason. Missing items, dubious transcription, arithmetic errors, mismatched supplier, order, date or currency prevent posting. An unreadable or unsupported file returns an explicit upload error. A rejected invoice can be replaced by a corrected file.
-- **Posting.** A content digest catches repeated files. An indexed supplier and invoice-number key covers re-encoded copies. [The accounting client](lens/accounting.py) uses HTTPX to call a second FastAPI app over ASGI. It checks for an existing bill first. A database uniqueness constraint handles racing requests. If the receipt is lost after insertion, a retry looks it up before attempting another write. This mock works in process without third-party accounts.
-- **Interface.** Vite builds a React inbox, order register, test ledger and evaluation view. FastAPI serves them together. Run `npm run dev` alongside `./start` for hot reload. [Local API docs](http://127.0.0.1:8040/docs) are available while running.
+The project assumes one complete INR invoice per PO and one tax rate. Add orders with new IDs via `.local/orders.json` following [the example](samples/orders.json), then restart. Existing orders are immutable. The app is for one user on loopback, has no multi-user authentication and stores originals locally. Use synthetic data only.
 
 ## Optional Gemini setup
 
-The zero-cost path is local. For a live model run, use only a Gemini API project on the **free tier with billing disabled**. Check [Google's pricing](https://ai.google.dev/gemini-api/docs/pricing#gemini-3.1-flash-lite) and available quota first. A consumer subscription is not proof of the project's billing status. InvoiceLens cannot inspect that status.
+Keep additional spending at **₹0**. Use a project with billing disabled and verified [free model access](https://ai.google.dev/gemini-api/docs/pricing#gemini-3.1-flash-lite) and remaining quota. A consumer subscription does not verify API billing. The app cannot inspect your billing status.
 
-Copy `.env.example` to `.env`, add `GEMINI_API_KEY`, then restart. Choose **Gemini** on an upload to send that document to Google. Use synthetic files. The key stays on the server. The reader uses [inline document input](https://ai.google.dev/gemini-api/docs/document-processing) with a [JSON response schema](https://ai.google.dev/api/generate-content). The model name is configurable. There are no automatic paid fallbacks or retry loops.
+1. If `.env` is absent, copy [.env.example](.env.example) to `.env`. Enter the key locally as `GEMINI_API_KEY`. The default model is `gemini-3.1-flash-lite`.
+2. Set `GEMINI_FREE_TIER_CONFIRMED=1` only after verifying the project. Run `chmod 600 .env` and `git check-ignore .env`. Never commit the key.
+3. Restart. Choosing the Gemini **reader** sends the file to Google. **Run with Gemini** sends normalized invoice fields, findings and relevant tool results. These are separate choices. Quota errors stop the run.
 
-## Measured evidence
+## Measured results
 
-| Local experiment | Observed result |
-|---|---:|
-| Planted error types identified at the correct location | 76 / 84 |
-| Fields read correctly across 96 synthetic documents | 2,494 / 2,688 (92.78%) |
-| Accuracy on the separate 48-document holdout | 85.57% |
-| Clean controls blocked or unreadable | 2 / 24 |
-| Incorrect approvals among planted-error cases | 0 / 72 |
-| Distinct approved bills posted in a separate test | 30 / 30 |
-| Duplicate bills after 60 upload replays and 60 send retries | 0 |
+The [final investigation run](evaluation/agent-results.json) used real Gemini inference on ten synthetic development cases. The original policy completed **7/10** tasks. Gemini plus the new safeguards completed **9/10**, routed **10/10** correctly and produced **2/2** verified proposals for human confirmation. One adversarial case timed out and stayed in review. All required tool types were selected in **10/10** cases, with **6 of 33** calls outside the predefined rubric. This small comparison includes policy changes. See the [scoring rules, pilots and limitations](docs/evaluation.md#agent-investigations).
 
-These are local reader results on a known template family. The ledger experiment used the SQLite demo adapter. The [methodology](docs/evaluation.md) includes missed cases, the held-out split, and the limits of each claim. The [recorded JSON](evaluation/results.json) contains the raw counts, software versions and per-document errors. Gemini accuracy, human time saved and manual sign-off remain unmeasured.
+The [original local-reader experiment](evaluation/results.json) caught **76/84** planted mistakes, read **2,494/2,688 fields** across 96 synthetic documents (92.78% combined, 85.57% on the 48-case holdout) and separately posted **30 test bills with zero duplicates** after 120 repeat attempts. These figures measure the local reader and a SQLite replay. Human timing and manual sign-off remain unmeasured.
 
-## Scope and development
+| Command | Purpose |
+|---|---|
+| `./start --check` or `./start --lite --check` | Check the built app and seed counts in process |
+| `./start --port 8042` | Use another loopback port |
+| `.venv/bin/python -m unittest discover -v` | Test rules, protocol, approval controls, recovery and saved scores offline |
+| `npm run test:browser` | Exercise the app with installed Chrome, port 18040 and an isolated SQLite database |
+| `.venv/bin/python -m evaluation.run` | Rebuild the original local benchmark |
+| `.venv/bin/python -m evaluation.agent` | Run the ten-case rules baseline without Gemini |
+| `.venv/bin/python -m evaluation.agent --live --limit 1 --budget 6` | Opt in to one live synthetic case after setup |
 
-InvoiceLens is a single-user local portfolio project. It has no multi-user authentication and stores originals and decisions in its local database. Keep it on loopback. Use only test data. Nothing here initiates payments.
-
-Built with Codex. The two-pane layout and controls use Astryx, the icons use Lucide, and the interactive document pair uses the [Hairline](https://lucasmarkes.com/lab/hairline) engine by Lucas Markes. [Development notes](docs/development.md) cover implementation choices, test coverage and reproduction.
+Built with Codex. The interface uses Astryx and Lucide. The paired documents use [Hairline](https://lucasmarkes.com/lab/hairline) by Lucas Markes. See [development notes](docs/development.md), [API docs](http://127.0.0.1:8040/docs) and the [session handoff](HANDOFF.md).

@@ -1,0 +1,99 @@
+{
+  "summary": {
+    "invoices": 3,
+    "fields": 84,
+    "correct": 84,
+    "accuracy": 100.0,
+    "planted": 0,
+    "caught": 0,
+    "rule_hits": 0,
+    "controls": 3,
+    "false_holds": 0,
+    "unsafe": 0,
+    "unreadable": 0,
+    "reader": "gemini-3.1-flash-lite",
+    "formats": {
+      "pdf": {
+        "invoices": 1,
+        "fields": 33,
+        "correct": 33,
+        "accuracy": 100.0,
+        "planted": 0,
+        "caught": 0,
+        "rule_hits": 0,
+        "controls": 1,
+        "false_holds": 0,
+        "unsafe": 0,
+        "unreadable": 0
+      },
+      "png": {
+        "invoices": 1,
+        "fields": 28,
+        "correct": 28,
+        "accuracy": 100.0,
+        "planted": 0,
+        "caught": 0,
+        "rule_hits": 0,
+        "controls": 1,
+        "false_holds": 0,
+        "unsafe": 0,
+        "unreadable": 0
+      },
+      "jpg": {
+        "invoices": 1,
+        "fields": 23,
+        "correct": 23,
+        "accuracy": 100.0,
+        "planted": 0,
+        "caught": 0,
+        "rule_hits": 0,
+        "controls": 1,
+        "false_holds": 0,
+        "unsafe": 0,
+        "unreadable": 0
+      }
+    }
+  },
+  "versions": {
+    "python": "3.14.0",
+    "pillow": "12.3.0",
+    "pypdfium2": "5.13.0",
+    "pdfium": "153.0.7999.0",
+    "reportlab": "4.4.9"
+  },
+  "cases": [
+    {
+      "file": "case-01.pdf",
+      "stress": "native",
+      "planted": [],
+      "found": [],
+      "caught": 0,
+      "rule_hits": 0,
+      "unreadable": null,
+      "fields": 33,
+      "errors": {}
+    },
+    {
+      "file": "case-17.png",
+      "stress": "native",
+      "planted": [],
+      "found": [],
+      "caught": 0,
+      "rule_hits": 0,
+      "unreadable": null,
+      "fields": 28,
+      "errors": {}
+    },
+    {
+      "file": "case-33.jpg",
+      "stress": "native",
+      "planted": [],
+      "found": [],
+      "caught": 0,
+      "rule_hits": 0,
+      "unreadable": null,
+      "fields": 23,
+      "errors": {}
+    }
+  ]
+}

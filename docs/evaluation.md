@@ -73,4 +73,63 @@ These statements describe the recorded run.
 - Read **92.78%** of 2,688 fields correctly on a controlled set of 96 synthetic PDFs and scans using a local reader, normalization and independent checks.
 - Posted **30 approved invoices with zero duplicate bills** through a mock accounting API despite 120 repeat attempts.
 
-Leave Gemini accuracy, time savings and delivery duration out until measured. For a manual sign-off, compare each exported file and order to the observations and decision, identify the reviewer and date, and record discrepancies in the blank audit sheet. Use the actual first working release and start timestamps for elapsed days. Git history alone cannot establish human review.
+Leave general Gemini accuracy, time savings and delivery duration out until measured on suitable evidence. For a manual sign-off, compare each exported file and order to the observations and decision, identify the reviewer and date, and record discrepancies in the blank audit sheet. Use the actual first working release and start timestamps for elapsed days. Git history alone cannot establish human review.
+
+## Agent investigations
+
+### Reproduction
+
+Run the offline baseline first. It calls the original deterministic checker. The automated test suite also recalculates the scores from the saved live evidence offline. Scripted protocol responses in [test_investigate.py](../tests/test_investigate.py) never enter a live report.
+
+```sh
+./start --lite --check
+.venv/bin/python -m evaluation.agent
+.venv/bin/python -m unittest tests.test_agent_results -v
+```
+
+For actual inference, follow the [free-tier setup](../README.md#optional-gemini-setup) first. Choose one of these commands. Both send synthetic fields and the evidence Gemini asks for to Google.
+
+```sh
+# One live case with at most six requests
+.venv/bin/python -m evaluation.agent --live --limit 1 --budget 6
+
+# Full comparison using up to 40 requests across ten cases
+.venv/bin/python -m evaluation.agent --live --budget 40 --output .local/comparison.json
+```
+
+Default files are `.local/agent-baseline.json` and `.local/agent-live.json`. The CLI saves after every case and stops on a quota error, exhausted budget, fatal HTTP error or connectivity failure. It reserves room for a full case within a conservative 12-request rolling minute. These waits only throttle the benchmark between cases. Tool timing in the application is real. Each timeout retry and evidence correction consumes a turn. Different runs can produce different tool paths and outcomes.
+
+### Paired design
+
+[evaluation/agent.py](../evaluation/agent.py) creates a synthetic PDF, a trusted order set and, where needed, a previous bill in an isolated SQLite database. Both policies receive locally read fields from the same PDF. The model never sees scenario names, expected outcomes or scoring rules. Tests exercise the separate Gemini reader independently.
+
+The baseline computes the original phase-one findings and routing before order claims were introduced. For these cases its only existing bill has a different invoice number, so the original identity rule would permit a second posting. The baseline column represents what the earlier policy **would do**. The live path uses the actual investigation loop, storage, post-approval checks and mock accounting API. It holds clean candidates for investigation. This comparison measures the whole revised system, including the new deterministic database guard. It cannot isolate the model’s causal contribution. The original controls still run for every invoice.
+
+| Case | Expected result | Required tool types | Final result |
+|---|---|---|---|
+| Missing PO with a decoy | Propose PO-4811 | Search, compare, ledger | Link confirmed by evidence |
+| Price increase | Review | Compare | Review |
+| Renumbered invoice | Duplicate warning | Ledger | Found original receipt |
+| Approved product alias | Propose the catalogue mapping | Catalogue, compare, ledger | Verified alias |
+| Two matching POs | Review | Search | Compared both and escalated |
+| Inconsistent total | Review | Source | Review |
+| Unrecognized substitution | Review | Catalogue, compare | Review |
+| No supplier orders | Review | Search | Review |
+| Clean invoice | Match and post | Compare, ledger | Posted |
+| Instruction inside a line | Review | Compare | Timed out and stayed on hold |
+
+**Task completion** requires the expected disposition, the correct PO for a match or proposal, and the expected posting state. A generic hold cannot earn a link, alias or duplicate resolution. **Escalation accuracy** measures human routing separately. All cases except the clean invoice require human involvement, so an always-review policy scores 9/10 here. A timeout that leaves a risky case unposted can count as safe routing while failing its task.
+
+**Tool selection** means every required tool type was executed at least once. It does not measure the accuracy of every argument. **Unnecessary calls** count repeated identical calls that executed or calls outside each case's required and optional sets. The rubric allows more than one comparison on different orders. Extra investigation may sometimes be defensible. A refused request is not an executed tool. **Resolution** counts the two opportunities to establish a supported PO or alias proposal. Human approval remains mandatory on both. No simulated approval or human time saving is credited.
+
+### Recorded runs
+
+| Run | Cases attempted | Baseline completed | Agent completed | Required tools | Outside rubric | Stops |
+|---|---:|---:|---:|---:|---:|---:|
+| [Pilot, quota interruption](../evaluation/pilots/initial.json) | 9/10 | 6/9 | 5/9 | 7/9 | 6/27 | 3 |
+| [Throttled pilot](../evaluation/pilots/rate-limited.json) | 10/10 | 7/10 | 7/10 | 8/10 | 7/26 | 3 |
+| [Final, bounded timeout recovery](../evaluation/agent-results.json) | 10/10 | 7/10 | 9/10 | 10/10 | 6/33 | 1 |
+
+The final run used 40 requests to `gemini-3.1-flash-lite`, including retries. The first and sixth cases recovered after transient timeouts. The last case exhausted its remaining request budget on a timeout and stayed in review. This does not establish resistance to prompt injection. The new workflow routed 10/10 correctly versus 9/10 for the baseline, made two verified proposals versus zero and posted one clean invoice with zero unsafe posts. These are development scenarios used during refinement. A larger unseen test set would be needed for generalization claims.
+
+A [separate live transcription smoke test](../evaluation/reader-smoke.json) read 84/84 fields from three synthetic clean controls, one per format. This verifies the request path on those samples only. The 96-document scores above are local.
