@@ -1,0 +1,5 @@
+[
+  {"supplier": "Loop Audio", "sku": "L103", "name": "Studio mic", "aliases": ["Studio microphone"]},
+  {"supplier": "Origo Labs", "sku": "O103", "name": "Work bench", "aliases": ["Workbench"]},
+  {"supplier": "Meridian Office", "sku": "M103", "name": "Ergonomic chair", "aliases": ["Ergonomic office chair"]}
+]

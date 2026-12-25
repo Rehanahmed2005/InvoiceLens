@@ -87,6 +87,23 @@ class Workflow(unittest.TestCase):
         self.assertEqual(self.client.post("/api/invoices", files={"file": ("a.png", b"x")}).status_code, 422)
         self.assertEqual(self.workspace()["bills"], [])
 
+    def test_order_claim_prevents_renumbered_bill_and_competing_approvals(self):
+        doc = case(2)[1]
+        self.upload(render(doc))
+        doc["number"] = "NEW-1234"
+        self.upload(render(doc))
+        state = self.workspace()
+        self.assertEqual(len(state["bills"]), 1)
+        self.assertEqual(state["invoices"][0]["findings"][0]["code"], "duplicate")
+        change = case(1, ["price"])[1]
+        ids = [self.upload(render(dict(change, number=f"R-{i}")))["id"] for i in range(2)]
+        def approve(key):
+            return self.client.post(f"/api/invoices/{key}/decision",
+                                    json=dict(action="approve", note="Verified")).status_code
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            self.assertEqual(sorted(pool.map(approve, ids)), [200, 409])
+        self.assertEqual(len(self.workspace()["bills"]), 2)
+
     def test_seed_once(self):
         for _ in range(2):
             with TestClient(create_app(self.url)) as app:

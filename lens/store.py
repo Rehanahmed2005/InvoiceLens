@@ -6,7 +6,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from uuid import uuid4
 
-from .checks import Invoice, Order, identifier, order_totals
+from .checks import Invoice, Order, identifier, order_totals, vendor
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -55,6 +55,50 @@ class Store:
             for order in orders:
                 query("INSERT INTO orders(code,body) VALUES(?,?) ON CONFLICT DO NOTHING",
                       identifier(order.po), order.model_dump_json())
+            # Upgrade existing demo databases without changing any receipts.
+            for item in query("SELECT id, document FROM invoices WHERE status IN ('approved','posted')").fetchall():
+                code = identifier(json.loads(item["document"])["po"])
+                if code:
+                    self.claim(query, code, item["id"])
+
+    @staticmethod
+    def claim(query, code, invoice_id):
+        return query("""INSERT INTO order_claims(code,invoice_id) VALUES(?,?)
+                        ON CONFLICT DO NOTHING RETURNING code""", code, invoice_id).fetchone()
+
+    def invoice(self, invoice_id):
+        with self.transaction() as query:
+            return query("SELECT id,document,findings,status FROM invoices WHERE id=?", invoice_id).fetchone()
+
+    def supplier_orders(self, supplier):
+        with self.transaction() as query:
+            rows = query("SELECT body FROM orders ORDER BY code").fetchall()
+        return [o for r in rows if vendor((o := Order.model_validate_json(r["body"])).supplier) == vendor(supplier)]
+
+    def related_bills(self, invoice_id, po):
+        item = self.invoice(invoice_id)
+        if not item:
+            return None
+        doc = Invoice.model_validate_json(item["document"])
+        with self.transaction() as query:
+            rows = query("""SELECT b.receipt,i.document,c.code FROM bills b JOIN invoices i ON i.id=b.invoice_id
+                            LEFT JOIN order_claims c ON c.invoice_id=i.id WHERE i.id<>? ORDER BY b.created DESC""",
+                         invoice_id).fetchall()
+        matches = []
+        for row in rows:
+            other = Invoice.model_validate_json(row["document"])
+            if not vendor(doc.supplier) or vendor(doc.supplier) != vendor(other.supplier):
+                continue
+            by = []
+            if identifier(doc.number) and identifier(doc.number) == identifier(other.number):
+                by.append("number")
+            if identifier(po) and identifier(po) == row["code"]:
+                by.append("order")
+            if doc.total and doc.date and doc.date == other.date and doc.total == other.total:
+                by.append("date and amount")
+            if by:
+                matches.append(dict(number=other.number, receipt=row["receipt"], total=other.total, by=by))
+        return matches[:5]
 
     def order(self, po):
         with self.transaction() as query:
@@ -72,9 +116,15 @@ class Store:
                                 FROM invoices ORDER BY created DESC""").fetchall()
             bills = query("""SELECT receipt,invoice_id,supplier,number,total,currency,created
                              FROM bills ORDER BY created DESC""").fetchall()
+            runs = query("SELECT invoice_id,report FROM investigations ORDER BY created DESC").fetchall()
+        latest = {}
+        for run in runs:
+            if run["invoice_id"] not in latest:
+                latest[run["invoice_id"]] = json.loads(run["report"])
         for record in invoices:
             record["document"] = json.loads(record["document"])
             record["findings"] = json.loads(record["findings"])
+            record["investigation"] = latest.get(record["id"])
         for bill in bills:
             bill["total"] = f"{bill['total']:.2f}"
         return dict(invoices=invoices, orders=[o.model_dump() | order_totals(o) for o in orders], bills=bills)
@@ -91,17 +141,54 @@ class Store:
                         data, reader, raw.model_dump_json(), doc.model_dump_json(), json.dumps(issues),
                         "review" if issues else "approved", now()).fetchone()
             if row:
+                if not issues and not self.claim(query, identifier(doc.po), row["id"]):
+                    issues.append(dict(code="duplicate", blocked=True, row=None,
+                                       message="Another bill already claims this order. Check accounting."))
+                    query("UPDATE invoices SET status='review', findings=? WHERE id=?", json.dumps(issues), row["id"])
                 return row["id"], False
             row = query("""SELECT id FROM invoices WHERE digest=? OR
                            (business_key=? AND status <> 'rejected') ORDER BY created DESC LIMIT 1""",
                         digest, key).fetchone()
             return row["id"], True
 
-    def decide(self, invoice_id, approve, note):
+    def record_run(self, invoice_id, report, release=False):
+        """Apply a verified clean result only to an unchanged, pending review."""
         with self.transaction() as query:
-            item = query("SELECT findings FROM invoices WHERE id=? AND status='review'", invoice_id).fetchone()
-            if not item or (approve and any(x["blocked"] for x in json.loads(item["findings"]))):
+            item = query("""UPDATE invoices SET status=status WHERE id=? AND status='review'
+                            RETURNING document,findings""", invoice_id).fetchone()
+            if not item:
                 return False
+            if release:
+                findings = json.loads(item["findings"])
+                if [f["code"] for f in findings] != ["pending"]:
+                    return False
+                code = identifier(json.loads(item["document"])["po"])
+                if not self.claim(query, code, invoice_id):
+                    return False
+                query("UPDATE invoices SET status='approved',findings='[]' WHERE id=?", invoice_id)
+            query("INSERT INTO investigations(id,invoice_id,created,report) VALUES(?,?,?,?)",
+                  report["id"], invoice_id, now(), json.dumps(report))
+            return True
+
+    def decide(self, invoice_id, approve, note, confirmation=None):
+        with self.transaction() as query:
+            item = query("""UPDATE invoices SET status=status WHERE id=? AND status='review'
+                            RETURNING document,findings""", invoice_id).fetchone()
+            if not item:
+                return False
+            if approve:
+                last = query("SELECT report FROM investigations WHERE invoice_id=? ORDER BY created DESC LIMIT 1",
+                             invoice_id).fetchone()
+                run = json.loads(last["report"]) if last else {}
+                code = identifier(json.loads(item["document"])["po"])
+                if run.get("outcome") == "duplicate":
+                    return False
+                if any(x["blocked"] for x in json.loads(item["findings"])):
+                    if not confirmation or confirmation != run.get("id") or run["outcome"] not in ("link", "alias"):
+                        return False
+                    code = identifier(run["po"])
+                if not self.claim(query, code, invoice_id):
+                    return False
             return query("""UPDATE invoices SET status=?,note=?,reviewed=? WHERE id=? AND status='review'
                             RETURNING id""", "approved" if approve else "rejected", note, now(), invoice_id).fetchone() is not None
 

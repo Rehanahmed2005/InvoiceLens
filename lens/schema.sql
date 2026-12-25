@@ -31,3 +31,15 @@ CREATE TABLE IF NOT EXISTS bills (
     currency TEXT NOT NULL CHECK(currency = 'INR'),
     created TEXT NOT NULL
 );
+
+CREATE TABLE IF NOT EXISTS order_claims (
+    code TEXT PRIMARY KEY REFERENCES orders(code),
+    invoice_id TEXT NOT NULL UNIQUE REFERENCES invoices(id)
+);
+CREATE TABLE IF NOT EXISTS investigations (
+    id TEXT PRIMARY KEY,
+    invoice_id TEXT NOT NULL REFERENCES invoices(id),
+    created TEXT NOT NULL,
+    report TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS investigation_history ON investigations(invoice_id, created);

@@ -14,6 +14,13 @@ class Bill(BaseModel):
 def accounting_api(store: Store):
     api = FastAPI(title="Test accounts payable")
 
+    @api.get("/history/{invoice_id}")
+    def history(invoice_id: str, po: str = ""):
+        matches = store.related_bills(invoice_id, po)
+        if matches is None:
+            raise HTTPException(404, "Unknown invoice")
+        return {"matches": matches}
+
     @api.get("/bills/{key}")
     def lookup(key: str):
         item = store.receipt(key)
