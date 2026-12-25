@@ -1,28 +1,28 @@
 {
   "vendors": [
     {
-      "id": "V193021",
+      "id": "SUP-751",
       "name": "Nilgiri Works 10 Private Limited",
       "aliases": [
         "Nilgiri Works 10 Co"
       ]
     },
     {
-      "id": "V193388",
+      "id": "SUP-206",
       "name": "Mango Supply 11 Private Limited",
       "aliases": [
         "Mango Supply 11 Co"
       ]
     },
     {
-      "id": "V193755",
+      "id": "SUP-327",
       "name": "Konkan Systems 12 Private Limited",
       "aliases": [
         "Konkan Systems 12 Co"
       ]
     },
     {
-      "id": "V193122",
+      "id": "SUP-952",
       "name": "Pebble Studio 13 Private Limited",
       "aliases": [
         "Pebble Studio 13 Co"
@@ -31,8 +31,8 @@
   ],
   "orders": [
     {
-      "id": "PO-193021",
-      "vendor": "V193021",
+      "id": "PO-5837",
+      "vendor": "SUP-751",
       "date": "2026-04-03",
       "currency": "INR",
       "tax": "0",
@@ -56,8 +56,8 @@
       ]
     },
     {
-      "id": "PO-193388",
-      "vendor": "V193388",
+      "id": "PO-5932",
+      "vendor": "SUP-206",
       "date": "2026-04-03",
       "currency": "INR",
       "tax": "5",
@@ -81,8 +81,8 @@
       ]
     },
     {
-      "id": "PO-9193755",
-      "vendor": "V193755",
+      "id": "PO-6184",
+      "vendor": "SUP-327",
       "date": "2026-04-03",
       "currency": "INR",
       "tax": "12",
@@ -106,8 +106,8 @@
       ]
     },
     {
-      "id": "PO-193755",
-      "vendor": "V193755",
+      "id": "PO-6270",
+      "vendor": "SUP-327",
       "date": "2026-04-03",
       "currency": "INR",
       "tax": "12",
@@ -131,8 +131,8 @@
       ]
     },
     {
-      "id": "PO-193122",
-      "vendor": "V193122",
+      "id": "PO-6104",
+      "vendor": "SUP-952",
       "date": "2026-04-03",
       "currency": "INR",
       "tax": "5",
@@ -158,8 +158,8 @@
   ],
   "receipts": [
     {
-      "id": "GR-193021",
-      "order": "PO-193021",
+      "id": "GR-48051",
+      "order": "PO-5837",
       "date": "2026-04-11",
       "units": {
         "L105": "10",
@@ -167,8 +167,8 @@
       }
     },
     {
-      "id": "GR-193388",
-      "order": "PO-193388",
+      "id": "GR-48083",
+      "order": "PO-5932",
       "date": "2026-04-11",
       "units": {
         "L422": "9",
@@ -176,8 +176,8 @@
       }
     },
     {
-      "id": "GR-193755",
-      "order": "PO-193755",
+      "id": "GR-48115",
+      "order": "PO-6270",
       "date": "2026-04-11",
       "units": {
         "L585": "5",
@@ -185,8 +185,8 @@
       }
     },
     {
-      "id": "GR-9193755",
-      "order": "PO-9193755",
+      "id": "GR-48128",
+      "order": "PO-6184",
       "date": "2026-04-11",
       "units": {
         "L585": "1",
@@ -196,8 +196,8 @@
   ],
   "history": [
     {
-      "id": "OLD-193755",
-      "order": "PO-193755",
+      "id": "INV-7028",
+      "order": "PO-6270",
       "date": "2026-04-12",
       "units": {
         "L585": "2"

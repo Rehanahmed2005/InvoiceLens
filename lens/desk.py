@@ -356,7 +356,7 @@ def routes(app, desk):
     async def demo(mode: Literal["agent","rules"] = Form()):
         if not desk.state()["records"].vendors:
             await desk.update_records(json.loads((SAMPLES / "records.json").read_text()))
-        elif not any(v.id == "V193021" for v in desk.state()["records"].vendors):
+        elif not any(v.id == "SUP-751" for v in desk.state()["records"].vendors):
             raise HTTPException(409, "Use a fresh sandbox for the built-in demo.")
         files = sorted(SAMPLES.glob("*.pdf"), key=lambda p: ["021", "388", "755", "122"].index(p.stem[-3:]))
         return await desk.enqueue([(p.name, p.read_bytes()) for p in files], mode)

@@ -4,6 +4,10 @@ cd "$(dirname "$0")"
 umask 077
 [[ -x .local/erp/venv/bin/python ]] || scripts/install-odoo
 root="$PWD/.local/erp"
+if "$root/venv/bin/python" -c 'import socket,sys;s=socket.socket();sys.exit(s.connect_ex(("127.0.0.1",18069)) != 0)'; then
+  echo "Port 18069 is in use. Stop the current ERP before starting another sandbox." >&2
+  exit 1
+fi
 pg="$root/pg"
 if [[ ! -f "$pg/PG_VERSION" ]]; then
   initdb -D "$pg" -E UTF8 --no-locale --auth-local=trust --auth-host=reject -U lens_admin > "$root/init.log"

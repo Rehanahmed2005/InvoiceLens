@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+# Independent read-only view of this sandbox's actual Odoo tables. No InvoiceLens imports.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+root="$PWD/.local/erp"
+db=$("$root/venv/bin/python" -c 'import json;print(json.load(open(".local/erp/config.json"))["db"])')
+[[ "$db" =~ ^lens_test_[a-f0-9]{12}$ ]] || exit 1
+export PGOPTIONS="-c default_transaction_read_only=on"
+psql -X -h "$root/pg" -p 55433 -U lens_odoo -d "$db" -P pager=off -v ON_ERROR_STOP=1 -v pattern="${1:-}%" <<'SQL'
+WITH bills AS (
+  SELECT m.id, m.partner_id, m.ref, m.name, m.state, m.payment_state,
+         sum(l.debit) AS debit_inr, sum(l.credit) AS credit_inr
+  FROM account_move m LEFT JOIN account_move_line l ON l.move_id = m.id
+  WHERE m.move_type = 'in_invoice'
+  GROUP BY m.id
+), counted AS (
+  SELECT *, count(*) OVER (
+    PARTITION BY partner_id, regexp_replace(upper(ref), '[^A-Z0-9]', '', 'g')
+  ) AS copies FROM bills
+)
+SELECT id, ref, name AS journal, state, payment_state, debit_inr, credit_inr, copies
+FROM counted WHERE ref LIKE :'pattern' ORDER BY id;
+SQL

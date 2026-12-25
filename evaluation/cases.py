@@ -137,13 +137,28 @@ def generate():
     folder = ROOT / "samples/desk"
     folder.mkdir(exist_ok=True)
     records = {k: [] for k in ("vendors", "orders", "receipts", "history")}
+    # Use separate reference series for an interviewer's live walkthrough.
+    vendor_ids = ["SUP-751", "SUP-206", "SUP-327", "SUP-952"]
+    order_ids = ["PO-5837", "PO-5932", "PO-6270", "PO-6104"]
     for i, scenario in enumerate(("missing reference", "short delivery", "split without PO", "missing receipt")):
         case = fixture("demo", i, scenario)
+        exported = case["records"]
+        exported["vendors"][0]["id"] = vendor_ids[i]
+        for order in exported["orders"]:
+            order["vendor"] = vendor_ids[i]
+            order["id"] = "PO-6184" if order["id"].startswith("PO-9") else order_ids[i]
+        for j, receipt in enumerate(exported["receipts"]):
+            receipt.update(order="PO-6184" if j else order_ids[i], id=f"GR-{48051 + i * 32 + 13 * j}")
+        for bill in exported["history"]:
+            bill.update(order=order_ids[i], id="INV-7028")
+        if case["doc"]["po"]:
+            case["doc"]["po"] = order_ids[i]
         for key in records:
             records[key].extend(case["records"][key])
         (folder / (case["doc"]["number"] + ".pdf")).write_bytes(pdf(case))
     (folder / "records.json").write_text(json.dumps(records, indent=2) + "\n")
     late = fixture("demo", 3, "intact")["records"]["receipts"]
+    late[0].update(order=order_ids[3], id="GR-48271")
     (folder / "acceptance.json").write_text(json.dumps(dict(receipts=late), indent=2) + "\n")
 
 
