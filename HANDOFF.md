@@ -1,5 +1,13 @@
 # InvoiceLens handoff
 
+## Batch desk update
+
+The current interview path is `./erp` in one terminal and `./start --desk` in another. Start with [the demo and decision walkthrough](INTERVIEW_PREP.md), [the operational guide](docs/batch.md), [the results](evaluation/REPORT.md) and [the evidence map](RESUME_EVIDENCE.md). Use `npm test` for offline regression. All new desk data is isolated from the original sample database. Keep `.env` and `.local` private. The older workflow and its evidence are preserved below as a historical reference.
+
+Gemini chooses read-only calls in `lens/buyer.py` through the shared `lens/investigate.py` loop. `lens/threeway.py` verifies supplier, order or service authority, accepted quantities, prior allocations and decimal arithmetic. `lens/desk.py` persists jobs and requires explicit reviewer approval. `lens/odoo.py` uses Odoo's JSON-2 endpoints and `erp_addons/lens_guard` adds ERP-side uniqueness. Do not treat an accepted resolution as approval. The only automatic posting in the old workflow targets its isolated mock.
+
+## Historical handoff before the batch desk
+
 **Current state** — The bounded Gemini investigator is implemented and has been exercised with live inference. This is the private [InvoiceLens repository](https://github.com/Rehanahmed2005/InvoiceLens) on `main`. The original Mac workspace is `/Users/rehanAhmed/InvoiceLens`. Check `git status -sb` and the current branch before editing. The [previous handoff](https://github.com/Rehanahmed2005/InvoiceLens/blob/7b03360/HANDOFF.md) documents the phase-one policy.
 
 ## Start here
