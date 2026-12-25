@@ -160,7 +160,7 @@ class Desk:
             raise HTTPException(422, "Choose one to 25 invoices.")
         if mode != "rules" and not configured():
             raise HTTPException(409, "Configure the free Gemini key or choose local checks.")
-        accepted, duplicates, invalid = [], [], []
+        accepted, duplicates, invalid, checked = [], [], [], []
         batch = uid()
         for name, data in files:
             digest = hashlib.sha256(data).hexdigest()
@@ -169,7 +169,9 @@ class Desk:
             except (extract.DocumentError, ValueError, OSError):
                 invalid.append(name)
                 continue
-            with self.store.transaction() as q:
+            checked.append((name, data, mime, digest))
+        with self.store.transaction() as q:
+            for name, data, mime, digest in checked:
                 key = uid()
                 job = dict(id=key, batch=batch, run=uid(), created=now(), file=name[:160], mode=mode,
                            status="queued", events=[], previous=[], posting=[], summary="Awaiting investigation.")
@@ -208,6 +210,13 @@ class Desk:
                         else "Unable to verify this document. Inspect its source and retry.")
                     job.update(status="unconfirmed" if posting else "failed", summary=message)
                     self.save(job)
+                if not posting and job["summary"].startswith("Gemini quota"):
+                    # An exhausted project quota applies to the remaining queued model calls too.
+                    with self.store.transaction() as q:
+                        for other in jobs(q):
+                            if other["status"] == "queued" and other["mode"] != "rules":
+                                other.update(status="failed", summary="Gemini quota reached. Retry after the reset.")
+                                put(q, other)
 
     async def investigate(self, job):
         job.update(status="reading", summary="Reading the invoice.")

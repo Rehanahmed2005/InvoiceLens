@@ -3,6 +3,7 @@ import asyncio
 import json
 import tempfile
 import unittest
+from contextlib import ExitStack
 from pathlib import Path
 from unittest.mock import AsyncMock, patch
 
@@ -13,11 +14,12 @@ from evaluation.approval import FixtureLedger, HEADERS, run, settled
 from evaluation.cases import PLAN, fixture, pdf
 from evaluation.desk import aggregate, one
 from lens.app import create_app
+from lens.desk import put
 from lens.buyer import Investigation, examine
 from lens.extract import local
 from lens.investigate import Stop
 from lens.odoo import ERPError
-from lens.store import ROOT
+from lens.store import ROOT, Store
 from lens.threeway import Books, allocation, clean, reconcile
 
 
@@ -141,7 +143,8 @@ class DeskWorkflow(unittest.TestCase):
         self.addCleanup(temp.cleanup)
         self.db = "sqlite:///" + str(Path(temp.name) / "desk.db")
         self.erp = FixtureLedger()
-        self.client = self.enterContext(TestClient(create_app(self.db, desk=True, erp=self.erp), headers=HEADERS))
+        self.clients = self.enterContext(ExitStack())
+        self.client = self.clients.enter_context(TestClient(create_app(self.db, desk=True, erp=self.erp), headers=HEADERS))
 
     def records(self, data):
         return self.client.post("/api/desk/records", files={"file": ("data.json", json.dumps(data))})
@@ -202,4 +205,34 @@ class DeskWorkflow(unittest.TestCase):
         self.assertEqual(self.action(first).status_code,409)
         self.assertEqual(self.action(other).status_code,409)
         self.assertEqual(self.erp.count,0)
+
+    def test_restart_recovers_authorised_reservation(self):
+        c = fixture("dev", 8, "intact")
+        self.records(c["records"]).raise_for_status()
+        self.upload(pdf(c))
+        job = settled(self.client)[0]
+        self.erp.submit = AsyncMock(side_effect=ERPError("Response lost"))
+        self.action(job).raise_for_status()
+        interrupted = settled(self.client)[0]
+        self.assertEqual(interrupted["status"], "unconfirmed")
+        self.clients.close()
+        with Store(self.db).transaction() as q:
+            interrupted["status"] = "posting"
+            put(q, interrupted)
+        self.erp.submit = AsyncMock(return_value={"state":"posted"})
+        with TestClient(create_app(self.db, desk=True, erp=self.erp), headers=HEADERS) as relaunched:
+            resumed = settled(relaunched)[0]
+            self.assertEqual(resumed["status"], "posted")
+            self.assertEqual(resumed["reviewed"], interrupted["reviewed"])
+            self.assertEqual(len(relaunched.get("/api/desk").json()["records"]["history"]),1)
+
+    def test_quota_stops_queued_calls(self):
+        c = fixture("dev", 2, "intact")
+        self.records(c["records"]).raise_for_status()
+        with patch("lens.desk.configured", return_value=True), patch(
+                "lens.investigate.generate", side_effect=Stop("Gemini quota reached.")) as generate:
+            files = [("files", (f"{i}.pdf", pdf(dict(c, style=i)))) for i in range(3)]
+            self.client.post("/api/desk/batch", data={"mode":"agent"}, files=files).raise_for_status()
+            self.assertTrue(all(j["status"] == "failed" for j in settled(self.client)))
+            self.assertEqual(generate.await_count, 1)
 
