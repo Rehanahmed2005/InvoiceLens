@@ -92,5 +92,3 @@ The [original local-reader experiment](evaluation/results.json) caught **76/84**
 | `.venv/bin/python -m evaluation.run` | Rebuild the original local benchmark |
 | `.venv/bin/python -m evaluation.agent` | Run the ten-case rules baseline without Gemini |
 | `.venv/bin/python -m evaluation.agent --live --limit 1 --budget 6` | Opt in to one live synthetic case after setup |
-
-Built with Codex. The interface uses Astryx and Lucide. The paired documents use [Hairline](https://lucasmarkes.com/lab/hairline) by Lucas Markes. See [development notes](docs/development.md), [API docs](http://127.0.0.1:8040/docs) and the [session handoff](HANDOFF.md).
