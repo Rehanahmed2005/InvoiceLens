@@ -1,0 +1,31 @@
+{
+  "mode": "User-selected rules after Gemini stopped",
+  "status": "ready",
+  "decision": {
+    "issue": "",
+    "repairs": [
+      "missing reference"
+    ],
+    "order": "PO-6270",
+    "vendor": "SUP-327",
+    "ready": true,
+    "balance": {
+      "L585": {
+        "ordered": "6",
+        "accepted": "5",
+        "billed": "2"
+      },
+      "K585": {
+        "ordered": "2",
+        "accepted": "2",
+        "billed": "0"
+      }
+    }
+  },
+  "earlier": [
+    "The investigation timed out.",
+    "Resolved missing reference. PO-6270 covers the accepted units after prior billing. Prices, tax and totals agree.",
+    "The investigation timed out."
+  ],
+  "errors": []
+}
