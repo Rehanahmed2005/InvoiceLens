@@ -70,6 +70,12 @@ class Store:
         with self.transaction() as query:
             return query("SELECT id,document,findings,status FROM invoices WHERE id=?", invoice_id).fetchone()
 
+    def latest(self, invoice_id):
+        with self.transaction() as query:
+            row = query("SELECT report FROM investigations WHERE invoice_id=? ORDER BY created DESC LIMIT 1",
+                        invoice_id).fetchone()
+        return json.loads(row["report"]) if row else None
+
     def supplier_orders(self, supplier):
         with self.transaction() as query:
             rows = query("SELECT body FROM orders ORDER BY code").fetchall()
@@ -181,7 +187,8 @@ class Store:
                              invoice_id).fetchone()
                 run = json.loads(last["report"]) if last else {}
                 code = identifier(json.loads(item["document"])["po"])
-                if run.get("outcome") == "duplicate":
+                if run.get("outcome") == "duplicate" or any(
+                        e["facts"].get("matches") for e in run.get("evidence", [])):
                     return False
                 if any(x["blocked"] for x in json.loads(item["findings"])):
                     if not confirmation or confirmation != run.get("id") or run["outcome"] not in ("link", "alias"):

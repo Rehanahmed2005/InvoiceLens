@@ -5,12 +5,13 @@ from typing import Literal
 
 from dotenv import load_dotenv
 from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile
-from fastapi.responses import FileResponse, JSONResponse, Response
+from fastapi.responses import FileResponse, JSONResponse, Response, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from .agent import Agent
+from .investigate import configured, investigate
 from .orders import read_orders
 from .extract import MAX_BYTES, DocumentError, preview
 from .store import ROOT, Store
@@ -24,11 +25,13 @@ EXAMPLES = ["INV-1038.pdf", "INV-1037.png"]
 class Decision(BaseModel):
     action: Literal["approve", "reject"]
     note: str = Field(min_length=3, max_length=500)
+    confirmation: str | None = Field(default=None, max_length=32)
 
 
 def create_app(database=None, seed=True, purchase_orders=None):
     store = Store(database or os.environ.get("DATABASE_URL", "postgresql:///invoicelens"))
     agent = Agent(store)
+    active = set()
 
     @asynccontextmanager
     async def lifespan(app):
@@ -71,7 +74,7 @@ def create_app(database=None, seed=True, purchase_orders=None):
     def workspace():
         report = ROOT / "evaluation/results.json"
         return store.workspace() | dict(
-            gemini=bool(os.getenv("GEMINI_API_KEY")), database="SQLite" if store.sqlite else "PostgreSQL",
+            gemini=configured(), database="SQLite" if store.sqlite else "PostgreSQL",
             samples=EXAMPLES,
             results=json.loads(report.read_text())["summary"] if report.exists() else None)
 
@@ -80,8 +83,12 @@ def create_app(database=None, seed=True, purchase_orders=None):
         return FileResponse(ROOT / "evaluation/results.json", filename="invoicelens-results.json")
 
     @app.post("/api/invoices")
-    async def upload(file: UploadFile = File(), mode: Literal["local", "gemini"] = Form("local")):
-        return await agent.ingest(await file.read(MAX_BYTES + 1), file.filename or "invoice", mode)
+    async def upload(file: UploadFile = File(), mode: Literal["local", "gemini"] = Form("local"),
+                     investigate_first: bool = Form(False)):
+        if mode == "gemini" and not configured():
+            raise HTTPException(409, "Check the server key and free-tier confirmation first.")
+        return await agent.ingest(await file.read(MAX_BYTES + 1), file.filename or "invoice", mode,
+                                  investigate=investigate_first)
 
     @app.post("/api/samples/{name}")
     async def sample(name: str):
@@ -100,9 +107,33 @@ def create_app(database=None, seed=True, purchase_orders=None):
 
     @app.post("/api/invoices/{invoice_id}/decision")
     async def decide(invoice_id: str, decision: Decision):
+        if invoice_id in active:
+            raise HTTPException(409, "Wait for the investigation to finish.")
         if len(decision.note.strip()) < 3:
             raise HTTPException(422, "Enter a reason for this decision.")
-        return await agent.review(invoice_id, decision.action == "approve", decision.note.strip())
+        return await agent.review(invoice_id, decision.action == "approve", decision.note.strip(),
+                                  decision.confirmation)
+
+    @app.post("/api/invoices/{invoice_id}/investigate")
+    async def investigate_invoice(invoice_id: str, request: Request):
+        if request.headers.get("x-invoicelens-action") != "investigate" or not configured():
+            raise HTTPException(409, "Enable the free-tier configuration and explicitly start an investigation.")
+        item = store.invoice(invoice_id)
+        if not item:
+            raise HTTPException(404, "Invoice not found.")
+        if item["status"] != "review" or invoice_id in active:
+            raise HTTPException(409, "Only an idle invoice awaiting review can be investigated.")
+        active.add(invoice_id)
+
+        async def stream():
+            try:
+                async for event in investigate(agent, item):
+                    yield json.dumps(event) + "\n"
+            finally:
+                active.discard(invoice_id)
+
+        return StreamingResponse(stream(), media_type="application/x-ndjson",
+                                 headers={"X-Accel-Buffering": "no"})
 
     @app.post("/api/invoices/{invoice_id}/send")
     async def submit(invoice_id: str):

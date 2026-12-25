@@ -8,6 +8,7 @@ from starlette.concurrency import run_in_threadpool
 from . import extract
 from .accounting import accounting_api, send
 from .checks import check, identifier, normalize, vendor
+from .evidence import Evidence
 
 
 class Agent:
@@ -45,6 +46,19 @@ class Agent:
         return await send(self.store, self.accounting, invoice_id)
 
     async def review(self, invoice_id, approve, note, confirmation=None):
+        if approve and confirmation:
+            item = self.store.invoice(invoice_id)
+            run = self.store.latest(invoice_id)
+            if not item or not run or run["id"] != confirmation or run["outcome"] not in ("link", "alias"):
+                raise HTTPException(409, "This proposal has changed. Check the latest investigation.")
+            evidence = Evidence(self, item)
+            evidence.entries = run["evidence"]
+            try:
+                evidence.verify(run["outcome"], run["po"], run["citations"])
+            except ValueError:
+                raise HTTPException(409, "Evidence changed. Run a new investigation.")
+            if self.store.related_bills(invoice_id, run["po"]):
+                raise HTTPException(409, "A related bill appeared. Check accounting before continuing.")
         if not self.store.decide(invoice_id, approve, note, confirmation):
             raise HTTPException(409, "This decision is blocked or already recorded. Refresh the invoice.")
         if approve:

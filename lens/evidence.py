@@ -83,7 +83,8 @@ class Evidence:
                              shared_skus=overlap, items=len(order.lines)))
         rows.sort(key=lambda row: (-row["shared_skus"], row["total"] != self.doc.total, row["po"]))
         self.seen.update(identifier(r["po"]) for r in rows[:8])
-        return (f"{len(rows)} supplier orders found." if rows else "No orders for this supplier."), {
+        return ("One supplier order found." if len(rows) == 1 else f"{len(rows)} supplier orders found." if rows
+                else "No orders for this supplier."), {
             "orders": rows[:8], "truncated": len(rows) > 8}
 
     async def compare_order(self, po):
@@ -108,7 +109,7 @@ class Evidence:
             facts["differences"].append(diff)
         summary = f"{order.po} matches all {len(order.lines)} lines and totals."
         if findings:
-            summary = f"{order.po} · {len(findings)} differences."
+            summary = f"{order.po} · {len(findings)} " + ("difference." if len(findings) == 1 else "differences.")
             if doc.total and doc.currency == order.currency:
                 delta = Decimal(doc.total) - Decimal(totals["total"])
                 facts["difference"] = money(delta)
@@ -160,7 +161,12 @@ class Evidence:
                 raise ValueError("Unresolved accounting evidence")
             return receipts[0]["summary"] + " Hold this invoice for a duplicate check."
         if outcome == "review":
-            return " ".join(e["summary"] for e in selected)[:420] + " Human review required."
+            reason = " ".join(f["message"] for f in self.initial if f["code"] not in ("pending", "order"))
+            if not self.doc.po and len(self.candidates()) > 1 and "search_orders" in by_tool:
+                reason = "More than one complete order fits this invoice. Confirm the reference with the supplier."
+            if not reason:
+                reason = " ".join(e["summary"] for e in selected)
+            return reason[:400] + " Human review required."
         if outcome not in ("link", "alias", "match") or not po:
             raise ValueError("No evidence for that outcome")
         order = self.store.order(po)
@@ -168,7 +174,7 @@ class Evidence:
             raise ValueError("Invalid candidate")
         for tool in ("compare_order", "check_ledger"):
             if not any(e["name"] == tool and e["args"]["po"] == po for e in selected):
-                raise ValueError("Missing verification")
+                raise ValueError(f"Cite the {tool} result on the selected order")
         for e in self.entries:
             if e["name"] == "inspect_source" and (not e["facts"]["readable"] or e["facts"]["warnings"]
                                                   or e["facts"]["differences"]):
@@ -191,5 +197,5 @@ class Evidence:
                     raise ValueError("Unverified alias")
             return f"The supplier catalogue confirms the alternate wording on {po}. Confirm the item before posting."
         if issues or codes != {"pending"}:
-            raise ValueError("Cannot clear findings")
+            raise ValueError("Match is only valid on a clean invoice with a printed reference")
         return f"All {len(order.lines)} lines, tax and total match {po}. No related receipt found."
