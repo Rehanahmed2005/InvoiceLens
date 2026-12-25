@@ -1,6 +1,6 @@
 import json
 import os
-from contextlib import asynccontextmanager
+from contextlib import AsyncExitStack, asynccontextmanager
 from typing import Literal
 
 from dotenv import load_dotenv
@@ -30,8 +30,12 @@ class Decision(BaseModel):
     confirmation: str | None = Field(default=None, max_length=32)
 
 
-def create_app(database=None, seed=True, purchase_orders=None):
+def create_app(database=None, seed=True, purchase_orders=None, *, desk=False, erp=None):
     store = Store(database or os.environ.get("DATABASE_URL", "postgresql:///invoicelens"))
+    if desk:
+        from .desk import Desk, routes
+        desk = Desk(store, erp)
+        seed, purchase_orders = False, []
     agent = Agent(store)
     active = set()
 
@@ -46,7 +50,10 @@ def create_app(database=None, seed=True, purchase_orders=None):
         if seed:
             for path in reversed(FILES):
                 await agent.ingest(path.read_bytes(), path.name)
-        yield
+        async with AsyncExitStack() as stack:
+            if desk:
+                await stack.enter_async_context(desk.lifespan())
+            yield
 
     app = FastAPI(title="InvoiceLens", lifespan=lifespan)
     app.state.agent = agent
@@ -54,12 +61,19 @@ def create_app(database=None, seed=True, purchase_orders=None):
 
     @app.middleware("http")
     async def local_only(request: Request, call_next):
+        path = request.url.path
+        if desk and path.startswith("/api/") and path not in ("/api/desk", "/api/workspace") and not path.startswith("/api/desk/"):
+            return JSONResponse({"detail": "The sample ledger runs separately."}, 404)
         if request.method != "GET":
             origin = request.headers.get("origin")
             if origin and origin != f"{request.url.scheme}://{request.url.netloc}":
                 return JSONResponse({"detail": "Use the local application."}, 403)
+            if desk and request.headers.get("x-invoicelens-action") != "desk":
+                return JSONResponse({"detail": "Use the batch desk."}, 403)
             size = request.headers.get("content-length", "0")
-            if not size.isdigit() or int(size) > MAX_BYTES + 65536:
+            if desk and (not size.isdigit() or int(size) > 4 * MAX_BYTES or "transfer-encoding" in request.headers):
+                return JSONResponse({"detail": "Choose a batch under 32 MB."}, 413)
+            if not desk and (not size.isdigit() or int(size) > MAX_BYTES + 65536):
                 return JSONResponse({"detail": "Choose a file up to 8 MB."}, 413)
         result = await call_next(request)
         result.headers["X-Content-Type-Options"] = "nosniff"
@@ -76,6 +90,7 @@ def create_app(database=None, seed=True, purchase_orders=None):
     def workspace():
         report = ROOT / "evaluation/results.json"
         return store.workspace() | dict(
+            desk=bool(desk),
             gemini=configured(), database="SQLite" if store.sqlite else "PostgreSQL",
             samples=EXAMPLES, cases=CASES,
             results=json.loads(report.read_text())["summary"] if report.exists() else None)
@@ -145,6 +160,8 @@ def create_app(database=None, seed=True, purchase_orders=None):
     async def submit(invoice_id: str):
         return await agent.submit(invoice_id)
 
+    if desk:
+        routes(app, desk)
     if (ROOT / "dist").exists():
         app.mount("/", StaticFiles(directory=ROOT / "dist", html=True))
     return app

@@ -1,0 +1,47 @@
+.batch-layout {height:100%;display:grid;grid-template-columns:clamp(21rem,30%,28rem) minmax(0,1fr)}
+.batch-layout>* {min-height:0;min-width:0}
+.batch .queue header p,.batch-totals {font-size:.8125rem;color:var(--color-muted);margin-block:1rem}
+.batch-list {flex:1;overflow:auto;padding:0 .65rem}
+.batch .queue>.btn {margin:1rem;justify-content:center}
+.batch .scroll h2 {margin-top:1.5rem;margin-bottom:.7rem}
+.batch .scroll .section-heading h2 {margin-top:.7rem}
+.batch .scroll p,.batch-records {line-height:1.55;overflow-wrap:anywhere}
+.batch .scroll {overflow-wrap:anywhere}
+.batch .conclusion {padding:1rem;line-height:1.5;margin-bottom:1rem;background:var(--lavender);color:var(--aubergine);border-radius:var(--rounded)}
+.batch .conclusion.ready,.batch .conclusion.posted {background:var(--mint);color:var(--positive)}
+.batch .conclusion:is(.hold,.waiting,.failed,.unconfirmed) {background:var(--warm);color:var(--warning)}
+.batch .conclusion p {font-size:.875rem;margin-top:.3rem}
+.batch summary {cursor:pointer}
+.batch-previous {margin-top:1rem}
+.evidence-row {border-bottom:1px solid var(--color-rule);font-size:.875rem;padding-block:.8rem;line-height:1.6}
+.evidence-row summary {color:var(--color-ink-2)}
+.evidence-row summary strong {color:var(--color-accent);padding-inline:.5rem}
+.evidence-row summary span {margin-left:.6rem;font-weight:550}
+.evidence-row summary small {color:var(--positive);margin-left:.5rem}
+.evidence-row>p,.evidence-row>div {padding:.5rem 0 0 1.35rem;color:var(--color-ink-2)}
+.batch-table {max-width:100%;overflow:auto}
+.batch-table table {width:100%;font-size:.875rem;text-align:right;font-variant-numeric:tabular-nums;border-collapse:collapse}
+.batch-table th,.batch-table td {padding:.75rem .6rem;border-bottom:1px solid var(--color-rule);white-space:nowrap;text-align:right}
+.batch-table th {background:var(--color-paper-2);font-size:.8rem;font-weight:500;color:var(--color-muted)}
+.batch-table :is(th,td):first-child {text-align:left}
+.batch-empty {max-width:35rem;padding:clamp(2rem,8vh,6rem) 1.25rem;margin:auto;display:grid;gap:1rem;line-height:1.55}
+.batch-empty hr {width:100%;border:0;border-top:1px solid var(--color-rule);margin:1rem 0}
+.batch-empty p {color:var(--color-ink-2)}
+.batch-empty select {display:block;width:100%;border:1px solid var(--border);padding:.7rem;border-radius:var(--radius);margin-top:.5rem;background:white;color:var(--color-ink)}
+.batch-start {display:flex;gap:.75rem;flex-wrap:wrap}
+.batch-empty>.btn {justify-content:center}
+.batch-records h2 {margin-top:1.6rem;margin-bottom:.6rem}
+.batch-records>div:not(.section-heading),.batch-records>p {margin:0;padding:.75rem 0;border-bottom:1px solid var(--color-rule)}
+.batch .batch-records .record {grid-template-columns:1fr 1fr 1fr auto}
+@media (max-width:60rem) {
+  .batch-layout {display:block;height:auto}
+  .batch .queue {height:auto}
+  .batch-list {max-height:11rem}
+  .batch .detail {height:auto}
+  .batch .queue>.btn {margin:.5rem 1rem}
+  .batch .scroll {overflow:visible}
+  .batch .fields {grid-template-columns:1fr 1fr}
+  .batch .fields section:last-child {text-align:left}
+  .batch .section-heading {flex-wrap:wrap}
+  .batch .batch-records .record {grid-template-columns:1fr 1fr;gap:.5rem}
+}

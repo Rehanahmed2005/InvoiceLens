@@ -47,6 +47,7 @@ type Results = Score & {
   ledger: { posted: number; duplicates: number; expected: number; duplicate_uploads_blocked: number; repeated_sends_reused: number }
 }
 export type Workspace = {
+  desk?: boolean
   orders: Order[]; invoices: Invoice[]; bills: Bill[]; samples: string[]
   database: string; gemini: boolean; results: Results | null; cases:Record<string,string>
 }

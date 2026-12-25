@@ -8,6 +8,7 @@ import { amount, keyOf, proposal, request, type Modal, type Workspace } from './
 import { InvestigationDialog } from './investigation'
 import { Dialog } from './ui'
 import InvoiceInbox from './pages/table-inbox'
+import BatchDesk from './pages/batch'
 import { Evaluation, Ledger, Orders, OrderDetails, Original, UploadForm } from './pages/records'
 
 const destinations = [
@@ -83,6 +84,7 @@ function App() {
   }
   const open = (m:Modal)=>{setError('');setNotice('');show(m)}
   const alert = error && <p className="error" role="alert">{error}</p>
+  if (data?.desk) return <BatchDesk/>
   const decision = modal==='approve' || modal==='reject'
   const approving = modal==='approve'
   return <>
