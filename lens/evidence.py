@@ -166,7 +166,7 @@ class Evidence:
                 reason = "More than one complete order fits this invoice. Confirm the reference with the supplier."
             if not reason:
                 reason = " ".join(e["summary"] for e in selected)
-            return reason[:400] + " Human review required."
+            return reason[:400].rstrip(".") + ". Human review required."
         if outcome not in ("link", "alias", "match") or not po:
             raise ValueError("No evidence for that outcome")
         order = self.store.order(po)

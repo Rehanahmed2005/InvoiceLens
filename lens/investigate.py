@@ -68,7 +68,7 @@ async def generate(model, contents):
                "toolConfig": {"functionCallingConfig": {"mode": "ANY"}},
                "generationConfig": {"maxOutputTokens": 2048}}
     url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
-    async with httpx.AsyncClient(timeout=45, trust_env=False) as client:
+    async with httpx.AsyncClient(timeout=20, trust_env=False) as client:
         result = await client.post(url, headers={"x-goog-api-key": os.environ["GEMINI_API_KEY"]}, json=payload)
     if result.status_code == 429:
         # Report only the quota window. Provider messages may contain project information.
@@ -107,11 +107,13 @@ async def investigate(agent, item, *, turn_limit=MAX_TURNS):
             remaining = SECONDS - (time.monotonic() - started)
             try:
                 content = await asyncio.wait_for(generate(model, contents), timeout=remaining)
-            except Stop as error:
-                if "(503)" not in str(error) or retried or turn == turn_limit:
+            except (Stop, httpx.TimeoutException) as error:
+                timed_out = isinstance(error, httpx.TimeoutException)
+                if (not timed_out and "(503)" not in str(error)) or retried or turn == turn_limit:
                     raise
                 retried = True
-                public["warnings"].append("Gemini returned 503. Retrying once within the request limit.")
+                problem = "Gemini timed out." if timed_out else "Gemini returned 503."
+                public["warnings"].append(problem + " Retrying once within the request limit.")
                 yield {"type": "retry", "message": public["warnings"][-1]}
                 continue
             # Return the exact model turn including opaque thought signatures to Gemini.
@@ -133,7 +135,7 @@ async def investigate(agent, item, *, turn_limit=MAX_TURNS):
                 except ValueError as err:
                     # One chance to gather missing evidence. Never relax the decision checks.
                     if challenged or turn >= turn_limit:
-                        raise
+                        raise Stop(f"Decision declined. {err}. Human review required.") from err
                     challenged = True
                     public["warnings"].append("Decision declined. " + str(err) + ".")
                     yield {"type": "retry", "message": public["warnings"][-1]}

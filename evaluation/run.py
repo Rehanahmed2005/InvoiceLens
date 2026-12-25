@@ -14,6 +14,7 @@ from pypdfium2.version import PDFIUM_INFO, PYPDFIUM_INFO
 from reportlab import Version as reportlab_version
 
 from lens.app import create_app
+from lens.investigate import configured
 from lens.checks import Invoice, Order, check, identifier, normalize, vendor
 from lens.extract import DocumentError, MODEL, gemini, inspect, local
 from .fixtures import case, render
@@ -152,8 +153,8 @@ def main():
     p.add_argument("--export", type=Path, help="Also save source documents, expected values and a blank human audit CSV")
     p.add_argument("--output", type=Path)
     args = p.parse_args()
-    if args.gemini and not os.getenv("GEMINI_API_KEY"):
-        p.error("Use a key from a free project with billing disabled.")
+    if args.gemini and not configured():
+        p.error("Confirm free-tier use in .env with billing disabled before using Gemini.")
     if args.export:
         args.export.mkdir(parents=True, exist_ok=True)
         if any(args.export.iterdir()):

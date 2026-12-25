@@ -3,6 +3,7 @@ import json
 import os
 import tempfile
 import unittest
+import httpx
 from unittest.mock import patch
 
 from fastapi.testclient import TestClient
@@ -119,6 +120,17 @@ class Investigations(unittest.TestCase):
         self.assertEqual(run["evidence"][0]["facts"]["differences"][0]["field"], "price")
         self.assertEqual(self.record()["status"], "review")
         self.approve().raise_for_status()
+
+    def test_transient_failure_uses_existing_turn_budget(self):
+        self.setup_case(1)
+        recovered = self.investigate(httpx.ReadTimeout("timeout"), turn(self.compare),
+                                     turn(finish("review", "", "E1")))
+        self.assertEqual(recovered["turns"], 3)
+        self.assertEqual(len(recovered["warnings"]), 1)
+        stopped = self.investigate(httpx.ReadTimeout("timeout"), httpx.ReadTimeout("timeout"))
+        self.assertEqual(stopped["outcome"], "stopped")
+        self.assertEqual(stopped["turns"], 2)
+        self.assertEqual(self.record()["status"], "review")
 
     def test_bad_calls_citations_and_limits_fail_closed(self):
         po = self.setup_case(8)
