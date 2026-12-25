@@ -115,7 +115,7 @@ async def one(split, index, label, erp):
             result = reconcile(doc, books, direct=method == "direct", ledger=ledger)
         row[method] = dict(result=result, score=score(row["label"], result))
     if erp:
-        trace = await examine(doc, books, erp) if doc else dict(summary="Unreadable", outcome="stopped",
+        trace = await examine(doc, books, erp, transient_retries=2 if split == "confirm" else 1) if doc else dict(summary="Unreadable", outcome="stopped",
                                                                 elapsed_ms=0, turns=0, evidence=[])
         result = trace.get("decision") or FAILURE
         row["live"] = dict(trace=trace, score=score(row["label"], result))
@@ -144,6 +144,8 @@ async def run(args):
     erp = Odoo() if live else None
     if live:
         meta["policy"] = hashlib.sha256((SYSTEM + json.dumps(FUNCTIONS)).encode()).hexdigest()
+        if args.split == "confirm":
+            meta["transient_retries"] = 2
     if path.exists() and live:
         data = json.loads(path.read_text())
         if data["config"] != meta:
@@ -176,7 +178,7 @@ async def run(args):
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--output", required=True, type=Path)
-    p.add_argument("--split", choices=("dev", "held"), default="held")
+    p.add_argument("--split", choices=("dev", "held", "confirm"), default="held")
     p.add_argument("--live", action="store_true")
     p.add_argument("--limit", type=int, default=1000)
     p.add_argument("--spacing", type=float, default=4.5)

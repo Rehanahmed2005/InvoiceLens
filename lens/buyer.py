@@ -145,9 +145,9 @@ class Investigation:
         return explanation(result)
 
 
-async def examine(doc, books, erp, progress=None):
+async def examine(doc, books, erp, progress=None, *, transient_retries=2):
     evidence = Investigation(doc, books, erp)
-    async for event in run_tools(evidence, policy=(SYSTEM, FUNCTIONS, OUTCOMES)):
+    async for event in run_tools(evidence, policy=(SYSTEM, FUNCTIONS, OUTCOMES), transient_retries=transient_retries):
         if event["type"] == "done":
             return event["report"] | {"decision": evidence.decision}
         if progress:

@@ -106,7 +106,7 @@ async def investigate(agent, item, *, turn_limit=MAX_TURNS):
         yield event
 
 
-async def run_tools(evidence, *, turn_limit=MAX_TURNS, policy=None):
+async def run_tools(evidence, *, turn_limit=MAX_TURNS, policy=None, transient_retries=1):
     """Shared bounded runner. Each workflow supplies its own evidence and verifier."""
     model = os.getenv("GEMINI_MODEL", MODEL)
     outcomes = policy[2] if policy else OUTCOMES
@@ -117,7 +117,7 @@ async def run_tools(evidence, *, turn_limit=MAX_TURNS, policy=None):
     initial = {"invoice": evidence.doc.model_dump(), "checks": evidence.initial}
     contents = [{"role": "user", "parts": [{"text": json.dumps(initial, ensure_ascii=False)}]}]
     calls_seen = set()
-    retried = challenged = False
+    retries, challenged = 0, False
     try:
         if len(json.dumps(initial)) > 28000:
             raise Stop("Invoice exceeds the investigation input limit.")
@@ -130,11 +130,12 @@ async def run_tools(evidence, *, turn_limit=MAX_TURNS, policy=None):
                 content = await asyncio.wait_for(request, timeout=remaining)
             except (Stop, httpx.TimeoutException) as error:
                 timed_out = isinstance(error, httpx.TimeoutException)
-                if (not timed_out and "(503)" not in str(error)) or retried or turn == turn_limit:
+                if (not timed_out and "(503)" not in str(error)) or retries >= transient_retries or turn == turn_limit:
                     raise
-                retried = True
+                retries += 1
                 problem = "Gemini timed out." if timed_out else "Gemini returned 503."
-                public["warnings"].append(problem + " Retrying once within the request limit.")
+                retry = "once" if transient_retries == 1 else f"({retries}/{transient_retries})"
+                public["warnings"].append(f"{problem} Retrying {retry} within the request limit.")
                 yield {"type": "retry", "message": public["warnings"][-1]}
                 continue
             # Return the exact model turn including opaque thought signatures to Gemini.

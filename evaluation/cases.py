@@ -20,8 +20,9 @@ PLAN = ("missing reference", "price", "instalment", "duplicate", "item alias", "
         "missing receipt", "split without PO", "tax", "foreign", "currency", "accepted service",
         "conflicting records", "product", "line math", "no supporting order", "supplier conflict", "quantity")
 assert set(PLAN) == set(CLEAN + REPAIR + HOLD)
-SEEDS = {"dev": 514, "held": 837, "demo": 193, "journal": 427}
+SEEDS = {"dev": 514, "held": 837, "demo": 193, "journal": 427, "confirm": 629}
 NAMES = {"held": ("Cedar", "Ravi", "Pelican", "Amber", "Maple", "Tamarind"),
+         "confirm": ("Coastal", "Orbit", "Nila", "Redwood", "Aspen", "Pioneer"),
          "dev": ("Fern", "Lotus", "Banyan", "Clover", "Willow", "Birch"),
          "demo": ("Nilgiri", "Mango", "Konkan", "Pebble", "Copper", "Gulmohar"),
          "journal": ("Aquifer", "Olive", "Magnolia", "Lime", "Thyme", "Pine")}
@@ -43,7 +44,7 @@ def fixture(split, index, scenario=None):
                     ("Braided cable", "Cord 2m"), ("Alloy bracket", "Shelf support")])
     if service:
         a = ("Design hours", "Design consultancy")
-    sku = {"held": "C", "dev": "P", "demo": "L", "journal": "B"}[split] + str(rng.randint(101, 899))
+    sku = {"held": "C", "dev": "P", "demo": "L", "journal": "B", "confirm": "A"}[split] + str(rng.randint(101, 899))
     n = rng.randint(5, 18)
     rate = rng.choice([0, 5, 12, 18])
     price = rng.randint(13000, 455000)
@@ -124,7 +125,7 @@ def pdf(case):
 
 def generate():
     manifest = {}
-    for split, count in (("dev", 24), ("held", 144)):
+    for split, count in (("dev", 24), ("held", 144), ("confirm", 24)):
         rows = []
         for index in range(count):
             case = fixture(split, index)
