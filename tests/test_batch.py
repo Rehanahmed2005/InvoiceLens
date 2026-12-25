@@ -11,8 +11,9 @@ import httpx
 from fastapi.testclient import TestClient
 
 from evaluation.approval import FixtureLedger, HEADERS, run, settled
-from evaluation.cases import PLAN, fixture, pdf
+from evaluation.cases import fixture, pdf
 from evaluation.desk import aggregate, one
+from evaluation.verify import audit, audit_journal, read
 from lens.app import create_app
 from lens.desk import put
 from lens.buyer import Investigation, examine
@@ -123,17 +124,10 @@ class BatchChecks(unittest.TestCase):
 
     def test_recorded_model_scores(self):
         for name in ("desk-live", "desk-confirm"):
-            path = ROOT / f"evaluation/{name}.json"
-            if not path.exists():
-                continue
-            report = json.loads(path.read_text())
-            self.assertEqual([r["label"]["scenario"] for r in report["rows"]], list(PLAN[:len(report["rows"])]))
-            self.assertEqual(aggregate(report["rows"], "live"), report["summary"]["live"])
-            for r in report["rows"]:
-                t = r["live"]["trace"]
-                self.assertLessEqual(t["turns"], 6)
-                self.assertLessEqual(len(t["evidence"]), 8)
-                self.assertTrue(set(t["citations"]) <= {e["id"] for e in t["evidence"]})
+            self.assertEqual(len(asyncio.run(audit(read(name)))), 24)
+
+    def test_native_journal_evidence(self):
+        self.assertEqual(audit_journal()["verified"], 16)
 
 
 class DeskWorkflow(unittest.TestCase):

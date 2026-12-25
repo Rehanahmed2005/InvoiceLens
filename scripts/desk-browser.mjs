@@ -1,6 +1,6 @@
 // Run only with a fresh, local ./start --desk. This script exercises the review UI.
 import assert from 'node:assert/strict'
-import {readFileSync} from 'node:fs'
+import {readFileSync, writeFileSync} from 'node:fs'
 import {chromium} from 'playwright-core'
 const browser=await chromium.launch({channel:'chrome'})
 const page=await browser.newPage({viewport:{width:1420,height:925},reducedMotion:'reduce'})
@@ -64,6 +64,8 @@ try {
   await shot('mobile')
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
   assert.deepEqual(errors,[])
-  console.log(JSON.stringify({sandbox:final.sandbox,mode:'scripted UI / rules',states:final.jobs.map(j=>j.status),
-    proof:final.jobs[0].proof,previous:final.jobs[3].previous[0].summary,errors},null,2))
+  const evidence=JSON.stringify({sandbox:final.sandbox,mode:'scripted UI / rules',states:final.jobs.map(j=>j.status),
+    proof:final.jobs[0].proof,previous:final.jobs[3].previous[0].summary,errors},null,2)
+  writeFileSync('.local/browser-rules.json',evidence+'\n')
+  console.log(evidence)
 } finally {await browser.close()}

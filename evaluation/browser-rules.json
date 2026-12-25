@@ -1,0 +1,21 @@
+{
+  "sandbox": "lens_test_9699ea28e3ca",
+  "mode": "scripted UI / rules",
+  "states": [
+    "posted",
+    "waiting",
+    "ready",
+    "ready"
+  ],
+  "proof": {
+    "id": 1,
+    "entry": "BILL/2026/04/0001",
+    "state": "posted",
+    "ref": "AP-193021",
+    "debit_inr": "27664.90",
+    "credit_inr": "27664.90",
+    "payment": "not_paid"
+  },
+  "previous": "L812 · 18 billed now. 18 ordered, 0 accepted, 0 already billed. Only 0 available.",
+  "errors": []
+}
