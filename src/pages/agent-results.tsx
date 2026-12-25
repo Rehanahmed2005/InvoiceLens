@@ -59,7 +59,7 @@ export function AgentResults(){
       </button>)}
     </section>
     <p>These synthetic cases were used during development. A proposal still needs a person’s confirmation.
-      The comparison includes the new safeguards and measures no human time savings.</p>
+      The comparison includes the new safeguards. Human review times haven’t been measured.</p>
     <a className="btn" href="/api/agent-report" download="agent-results.json"><Download/>Investigation report</a>
     {chosen && <Dialog wide name="Recorded investigation" close={()=>select(undefined)}>
       <section className="recorded-case">

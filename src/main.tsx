@@ -122,7 +122,17 @@ function App() {
       <UploadForm data={data} busy={busy} submit={act}/>{alert}
     </Dialog>}
     {modal==='investigation' && data && chosen &&
-      <InvestigationDialog key={chosen.id} invoice={chosen} enabled={data.gemini} close={close} reload={reload}/>}
+      <InvestigationDialog key={chosen.id} invoice={chosen} enabled={data.gemini} close={close} reload={async()=>{
+        const next=await reload()
+        // A clean match can leave the review filter while its receipt is still on screen.
+        if(filter && next.invoices.find(i=>i.id===chosen.id)?.status!==filter) {
+          const params=current()
+          params.delete('filter')
+          params.set('id',chosen.id)
+          history.replaceState({},'',location.pathname+'?'+params)
+          setQuery(params)
+        }
+      }}/>}
     {order && (modal==='order'||query.has('po')) && <Dialog name={order.po} close={close} wide><OrderDetails order={order}/></Dialog>}
     {modal==='source' && chosen && <Dialog name={chosen.file_name} close={close} wide><Original invoice={chosen}/></Dialog>}
     {modal==='activity' && chosen && <Dialog name="Invoice activity" close={close}>
