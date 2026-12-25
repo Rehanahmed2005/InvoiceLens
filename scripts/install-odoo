@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+umask 077
+mkdir -p .local/erp
+export UV_CACHE_DIR="$PWD/.local/erp/cache" UV_PYTHON_INSTALL_DIR="$PWD/.local/erp/python"
+rev=eb50d9cee16137d30e8d5fcdd342e45a803e3441
+repo=.local/erp/source
+if [[ ! -d "$repo/.git" ]]; then
+  git init -q "$repo"
+  git -C "$repo" remote add origin https://github.com/odoo/odoo.git
+  git -C "$repo" config remote.origin.promisor true
+  git -C "$repo" config remote.origin.partialclonefilter blob:none
+  git -C "$repo" fetch -q --depth=1 --filter=blob:none origin "$rev"
+  git -C "$repo" sparse-checkout init --no-cone
+  git -C "$repo" checkout -q --detach "$rev"
+fi
+[[ "$(git -C "$repo" rev-parse HEAD)" == "$rev" ]] || { echo "Unexpected Odoo checkout"; exit 1; }
+modules=(account base_setup analytic portal mail product resource bus web rpc html_editor uom web_tour auth_signup phone_validation mail_bot base_import auth_totp auth_passkey iap digest http_routing l10n_us onboarding partner_autocomplete utm link_tracker sms web_unsplash base_import_module base_install_request web_hierarchy payment auth_password_policy web_company_color google_gmail snailmail base_vat privacy_lookup base_iban barcodes resource_mail web_custom_field iap_mail mass_mailing project hr_timesheet)
+paths=()
+for addon in "${modules[@]}"; do paths+=("/addons/$addon/"); done
+git -C "$repo" sparse-checkout set --no-cone /odoo/ /odoo-bin /requirements.txt /LICENSE "${paths[@]}" '!**/i18n/*'
+cd .local/erp
+[[ -x venv/bin/python ]] || uv venv --python 3.12 venv
+# No LDAP, gevent workers or system libmagic. Use the packaged PostgreSQL client.
+grep -vE '^(python-ldap|psycopg2|python-magic|gevent|greenlet)' source/requirements.txt > requirements-mac.txt
+uv pip install --python venv/bin/python -r requirements-mac.txt psycopg2-binary setuptools
+venv/bin/python source/odoo-bin --version
