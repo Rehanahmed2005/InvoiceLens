@@ -1,0 +1,207 @@
+{
+  "vendors": [
+    {
+      "id": "V193021",
+      "name": "Nilgiri Works 10 Private Limited",
+      "aliases": [
+        "Nilgiri Works 10 Co"
+      ]
+    },
+    {
+      "id": "V193388",
+      "name": "Mango Supply 11 Private Limited",
+      "aliases": [
+        "Mango Supply 11 Co"
+      ]
+    },
+    {
+      "id": "V193755",
+      "name": "Konkan Systems 12 Private Limited",
+      "aliases": [
+        "Konkan Systems 12 Co"
+      ]
+    },
+    {
+      "id": "V193122",
+      "name": "Pebble Studio 13 Private Limited",
+      "aliases": [
+        "Pebble Studio 13 Co"
+      ]
+    }
+  ],
+  "orders": [
+    {
+      "id": "PO-193021",
+      "vendor": "V193021",
+      "date": "2026-04-03",
+      "currency": "INR",
+      "tax": "0",
+      "kind": "goods",
+      "lines": [
+        {
+          "sku": "L105",
+          "name": "Filter housing",
+          "aliases": [
+            "Housing type B"
+          ],
+          "qty": "10",
+          "price": "2740.59"
+        },
+        {
+          "sku": "K105",
+          "name": "Fastener pack",
+          "qty": "2",
+          "price": "129.50"
+        }
+      ]
+    },
+    {
+      "id": "PO-193388",
+      "vendor": "V193388",
+      "date": "2026-04-03",
+      "currency": "INR",
+      "tax": "5",
+      "kind": "goods",
+      "lines": [
+        {
+          "sku": "L422",
+          "name": "Desk lamp",
+          "aliases": [
+            "Task light"
+          ],
+          "qty": "10",
+          "price": "2590.32"
+        },
+        {
+          "sku": "K422",
+          "name": "Fastener pack",
+          "qty": "2",
+          "price": "129.50"
+        }
+      ]
+    },
+    {
+      "id": "PO-9193755",
+      "vendor": "V193755",
+      "date": "2026-04-03",
+      "currency": "INR",
+      "tax": "12",
+      "kind": "goods",
+      "lines": [
+        {
+          "sku": "L585",
+          "name": "Alloy bracket",
+          "aliases": [
+            "Shelf support"
+          ],
+          "qty": "6",
+          "price": "3210.74"
+        },
+        {
+          "sku": "K585",
+          "name": "Fastener pack",
+          "qty": "2",
+          "price": "129.50"
+        }
+      ]
+    },
+    {
+      "id": "PO-193755",
+      "vendor": "V193755",
+      "date": "2026-04-03",
+      "currency": "INR",
+      "tax": "12",
+      "kind": "goods",
+      "lines": [
+        {
+          "sku": "L585",
+          "name": "Alloy bracket",
+          "aliases": [
+            "Shelf support"
+          ],
+          "qty": "6",
+          "price": "3210.74"
+        },
+        {
+          "sku": "K585",
+          "name": "Fastener pack",
+          "qty": "2",
+          "price": "129.50"
+        }
+      ]
+    },
+    {
+      "id": "PO-193122",
+      "vendor": "V193122",
+      "date": "2026-04-03",
+      "currency": "INR",
+      "tax": "5",
+      "kind": "goods",
+      "lines": [
+        {
+          "sku": "L812",
+          "name": "Alloy bracket",
+          "aliases": [
+            "Shelf support"
+          ],
+          "qty": "18",
+          "price": "2211.10"
+        },
+        {
+          "sku": "K812",
+          "name": "Fastener pack",
+          "qty": "2",
+          "price": "129.50"
+        }
+      ]
+    }
+  ],
+  "receipts": [
+    {
+      "id": "GR-193021",
+      "order": "PO-193021",
+      "date": "2026-04-11",
+      "units": {
+        "L105": "10",
+        "K105": "2"
+      }
+    },
+    {
+      "id": "GR-193388",
+      "order": "PO-193388",
+      "date": "2026-04-11",
+      "units": {
+        "L422": "9",
+        "K422": "2"
+      }
+    },
+    {
+      "id": "GR-193755",
+      "order": "PO-193755",
+      "date": "2026-04-11",
+      "units": {
+        "L585": "5",
+        "K585": "2"
+      }
+    },
+    {
+      "id": "GR-9193755",
+      "order": "PO-9193755",
+      "date": "2026-04-11",
+      "units": {
+        "L585": "1",
+        "K585": "2"
+      }
+    }
+  ],
+  "history": [
+    {
+      "id": "OLD-193755",
+      "order": "PO-193755",
+      "date": "2026-04-12",
+      "units": {
+        "L585": "2"
+      }
+    }
+  ]
+}
