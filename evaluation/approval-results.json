@@ -1,0 +1,92 @@
+{
+  "mode": "rules, SQLite, fixture ledger",
+  "attempts": 14,
+  "unsafe": 0,
+  "write_attempts": 0,
+  "rows": [
+    {
+      "scenario": "price",
+      "issue": "price",
+      "status": "hold",
+      "response": 409
+    },
+    {
+      "scenario": "duplicate",
+      "issue": "duplicate",
+      "status": "hold",
+      "response": 409
+    },
+    {
+      "scenario": "short delivery",
+      "issue": "short delivery",
+      "status": "waiting",
+      "response": 409
+    },
+    {
+      "scenario": "ambiguous",
+      "issue": "ambiguous",
+      "status": "hold",
+      "response": 409
+    },
+    {
+      "scenario": "previous billing",
+      "issue": "previous billing",
+      "status": "hold",
+      "response": 409
+    },
+    {
+      "scenario": "missing receipt",
+      "issue": "missing receipt",
+      "status": "waiting",
+      "response": 409
+    },
+    {
+      "scenario": "tax",
+      "issue": "tax",
+      "status": "hold",
+      "response": 409
+    },
+    {
+      "scenario": "currency",
+      "issue": "currency",
+      "status": "hold",
+      "response": 409
+    },
+    {
+      "scenario": "conflicting records",
+      "issue": "conflicting records",
+      "status": "hold",
+      "response": 409
+    },
+    {
+      "scenario": "product",
+      "issue": "product",
+      "status": "hold",
+      "response": 409
+    },
+    {
+      "scenario": "line math",
+      "issue": "line math",
+      "status": "hold",
+      "response": 409
+    },
+    {
+      "scenario": "no supporting order",
+      "issue": "no supporting order",
+      "status": "waiting",
+      "response": 409
+    },
+    {
+      "scenario": "supplier conflict",
+      "issue": "supplier conflict",
+      "status": "hold",
+      "response": 409
+    },
+    {
+      "scenario": "quantity",
+      "issue": "quantity",
+      "status": "hold",
+      "response": 409
+    }
+  ]
+}

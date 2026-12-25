@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# No Gemini requests, Odoo connection or paid CI resources.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+umask 077
+mkdir -p .local
+export GEMINI_API_KEY="" GEMINI_FREE_TIER_CONFIRMED=0
+.venv/bin/python -m unittest discover -s tests
+.venv/bin/python -m evaluation.run --output .local/regression.json
+cmp evaluation/results.json .local/regression.json
+npm run build

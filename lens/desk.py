@@ -12,7 +12,7 @@ from pydantic import BaseModel, Field
 
 from . import extract
 from .buyer import examine, explanation
-from .checks import Invoice, identifier
+from .checks import D, Invoice, identifier, money
 from .investigate import configured
 from .odoo import ERPError, Odoo
 from .store import ROOT, now, uid
@@ -61,6 +61,36 @@ def restart(job):
     if job.get("trace") or job["events"]:
         job["previous"].append(dict(trace=job.pop("trace", None), events=job["events"], summary=job["summary"]))
     job.update(status="queued", summary="Awaiting investigation.", events=[], decision=None, run=uid())
+
+
+def finding(doc, result, records, summary):
+    """Explain a verified discrepancy in terms a reviewer can check against the source."""
+    reason = result["issue"]
+    order = next((o for o in records.orders if o.id == result["order"]), None)
+    if order:
+        if reason == "currency":
+            return f"Invoice in {doc.currency}, order in {order.currency}. Ask for a corrected bill."
+        if reason == "tax":
+            expected = money(D(doc.subtotal) * D(order.tax) / 100)
+            return f"Tax is {doc.tax}. At {order.tax}% the order allows {expected} {order.currency}."
+        for i in doc.lines:
+            target = next((x for x in order.lines if x.sku == i.sku), None)
+            if not target:
+                continue
+            b = result["balance"][i.sku]
+            if reason == "price" and D(i.price) != D(target.price):
+                return f"{i.sku} costs {i.price} {doc.currency} per unit. {order.id} specifies {target.price}."
+            available = min(D(b["ordered"]), D(b["accepted"])) - D(b["billed"])
+            if reason in {"quantity", "previous billing", "short delivery", "missing receipt"} and D(i.qty) > available:
+                return (f"{i.sku} · {i.qty} billed now. {b['ordered']} ordered, {b['accepted']} accepted, "
+                        f"{b['billed']} already billed. Only {available} available.")
+    return {
+        "ambiguous": "Multiple orders cover these items. Request a supplier reference before allocating units.",
+        "duplicate": "This supplier and invoice number already appear in billing records. Do not post again.",
+        "no supporting order": "No purchase order or accepted service agreement supports this spend.",
+        "supplier conflict": "The printed order belongs to another supplier. Confirm the vendor identity.",
+        "ledger conflict": "Odoo contains an unallocated or inconsistent bill. Reconcile the supplier history.",
+    }.get(reason, summary)
 
 
 class Desk:
@@ -221,10 +251,22 @@ class Desk:
             status = "waiting"
         else:
             status = "hold"
+        if result and not result["ready"]:
+            summary = finding(doc, result, records, summary)
         job.update(status=status, decision=result, summary=summary)
         with self.store.transaction() as q:
             if rev != revision(q):
                 restart(job)
+            elif status == "ready":
+                # A second rendition may hash differently but carry the same business identity.
+                for prior in jobs(q):
+                    if prior["id"] == job["id"] or prior["status"] == "rejected" or not prior.get("doc"):
+                        continue
+                    other = Invoice(**prior["doc"])
+                    if (identifier(other.number) == identifier(doc.number)
+                            and records.supplier(other) == records.supplier(doc)):
+                        job.update(status="hold", summary="Another file in the inbox uses this supplier and invoice number.")
+                        break
             put(q, job)
 
     async def act(self, key, action):

@@ -90,6 +90,9 @@ class Odoo:
                 matches.append(info)
             elif m["state"] != "cancel":
                 history.append(info)
+                if (m["invoice_date"] == doc.date and info["currency"] == doc.currency
+                        and money(D(info["total"])) == doc.total):
+                    problem = "Different invoice number with the same date and amount."
                 if (m["lens_order"], ref) not in known or m["state"] != "posted":
                     problem = "Reconcile unallocated Odoo bills with supplier history."
         return dict(source="Odoo Community 19", partner=partner, matches=matches[:5],

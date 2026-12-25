@@ -6,6 +6,7 @@
   "scripts": {
     "build": "tsc --noEmit && vite build",
     "dev": "vite",
+    "test": "scripts/check",
     "test:browser": "npm run build && node scripts/browser.mjs"
   },
   "dependencies": {

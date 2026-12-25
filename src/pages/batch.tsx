@@ -200,7 +200,7 @@ export default function BatchDesk(){
       <h2>Previous bills &amp; reservations · {r.history.length}</h2>{r.history.map((v,i)=><Allocation key={i} row={v}/>)}
     </section>:tab===2?<section className="records batch-records">
       <h1>Accounting</h1><p>Odoo Community · {state?.sandbox} · Confirmations at the time of posting</p>
-      {!all.some(j=>j.reviewed) && <p>Approved bills will appear here.</p>}
+      {!all.some(j=>j.proof||j.posting.length||j.status==='authorised') && <p>Approved bills will appear here.</p>}
       {all.filter(j=>j.posting.length||j.proof||j.status==='authorised').map(j=><button className="record" key={j.id}
         onClick={()=>{search('');select(j.id);setTab(0)}}><strong>{j.doc?.number}</strong> {j.proof?.entry}
         <span>{j.doc && amount(j.doc.total,j.doc.currency)}</span><Stage job={j}/></button>)}
