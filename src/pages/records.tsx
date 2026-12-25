@@ -116,6 +116,7 @@ export function Original({invoice}:{invoice:Invoice}) {
 export function UploadForm({data,busy,submit}:{data:Workspace;busy:boolean;submit:(path:string,form?:FormData)=>void}) {
   const [file,setFile] = useState<File>()
   const [reader,setReader] = useState('local')
+  const [hold,setHold] = useState(false)
   const [drag,setDrag] = useState(false)
   return <>
     <label className={'drop '+(drag?'drag':'')} onDragOver={e=>{e.preventDefault();setDrag(true)}}
@@ -127,19 +128,26 @@ export function UploadForm({data,busy,submit}:{data:Workspace;busy:boolean;submi
     <label>Document reader
       <select name="reader" value={reader} disabled={busy} onChange={e=>setReader(e.target.value)}>
         <option value="local">Local sample layouts</option>
-        <option value="gemini" disabled={!data.gemini}>Gemini {data.gemini ? 'for other layouts':'(key required)'}</option>
+        <option value="gemini" disabled={!data.gemini}>Gemini {data.gemini ? 'for other layouts':'(setup required)'}</option>
       </select>
     </label>
-    <p>{reader==='local' ? 'The local reader works with the supplied formats. Use Gemini for other invoices.' :
-      'This sends the document to Google. Use synthetic files and a project with billing disabled.'} Clean matches post to test accounting.</p>
+    <label className="hold-option"><input type="checkbox" checked={hold} disabled={busy || !data.gemini}
+      onChange={e=>setHold(e.target.checked)}/>Investigate before posting</label>
+    <p>{reader==='local' ? 'Local reading supports the sample layouts.' :
+      'Gemini sends this file to Google. Use synthetic files and a project with billing disabled.'}
+      {' '}{hold ? 'The invoice will wait for you to start Gemini separately.' : 'Clean matches post to test accounting.'}</p>
     <button type="button" className="btn primary" disabled={!file||busy} onClick={()=>{
       if (!file) return
       const form = new FormData()
       form.append('file',file); form.append('mode',reader)
+      if(hold) form.append('investigate_first','true')
       submit('invoices',form)
     }}>{busy ? 'Checking invoice…':'Check invoice'}</button>
     <h3>Try a sample</h3>
     {data.samples.map((name,i)=><button key={name} type="button" disabled={busy} className="sample"
       onClick={()=>submit('samples/'+name)}><FileText/>{name}<small>{i===0?'Unit price change':'Matching scan'}</small><ChevronRight/></button>)}
+    <h3>Investigation cases</h3>
+    {Object.entries(data.cases).map(([name,reason])=><button key={name} type="button" disabled={busy} className="sample"
+      onClick={()=>submit('samples/'+name)}><FileText/>{name}<small>{reason}</small><ChevronRight/></button>)}
   </>
 }

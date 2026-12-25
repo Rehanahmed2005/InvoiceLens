@@ -154,6 +154,12 @@ def samples():
         _, doc = case(n, errors)
         ext = "png" if n == 11 else "pdf"
         (dest / f"{doc['number']}.{ext}").write_bytes(render(doc, n % 3, ext))
+    missing = dict(case(10)[1], po="", number="INV-1051")
+    alias = dict(case(11)[1], number="INV-1050")
+    alias["lines"][0]["description"] = "Workbench"
+    duplicate = dict(case(1)[1], number="INV-1049")
+    for item in (missing, alias, duplicate):
+        (dest / f"{item['number']}.pdf").write_bytes(render(item))
 
 
 if __name__ == "__main__":

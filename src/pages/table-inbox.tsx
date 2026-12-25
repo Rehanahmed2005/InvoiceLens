@@ -3,8 +3,9 @@ import { HStack } from '@astryxdesign/core/HStack'
 import { Button } from '@astryxdesign/core/Button'
 import { Switch } from '@astryxdesign/core/Switch'
 import { ArrowLeft, ArrowRight, Check, ChevronDown, ChevronUp, CircleCheck, CircleAlert, FileText,
-  History, Inbox, ListFilter, ScanLine, Search, Send, X } from 'lucide-react'
-import { amount, formatDate, keyOf, statusNames, title, type Invoice, type Order, type Modal, type Workspace } from '../api'
+  FileSearch, History, Inbox, ListFilter, ScanLine, Search, Send, X } from 'lucide-react'
+import { amount, duplicateRisk, formatDate, keyOf, proposal, statusNames, title, type Invoice, type Order, type Modal, type Workspace } from '../api'
+import { outcomes } from '../investigation'
 import { Mark, Pair, Status } from '../ui'
 
 type Props = {
@@ -62,9 +63,12 @@ export default function InvoiceInbox(props: Props) {
 
 function Detail({invoice, data, entries, open, update, query, mobile, send, busy}:Props & {invoice:Invoice}) {
   const {document:d,findings,status} = invoice
-  const order = data.orders.find(o=>keyOf(o.po)===keyOf(d.po))
+  const proposed = proposal(invoice)
+  const report = invoice.investigation
+  const order = data.orders.find(o=>keyOf(o.po)===keyOf(d.po || proposed?.po || ''))
   const index = entries.indexOf(invoice)
-  const blocked = findings.some(f=>f.blocked)
+  const blocked = duplicateRisk(invoice) || (!proposed && findings.some(f=>f.blocked))
+  const pending = findings.some(f=>f.code==='pending')
   const reviewing = status==='review'
   const only = query.has('diff')
   const delta = order && d.total && order.currency===d.currency ? Number(d.total)-Number(order.total) : null
@@ -73,7 +77,8 @@ function Detail({invoice, data, entries, open, update, query, mobile, send, busy
   const headings = {review:findings.length + (findings.length===1?' discrepancy found':' discrepancies found'),
     posted:invoice.reviewed ? 'Approved after review' : 'All checks passed', rejected:'Invoice rejected', approved:'Waiting for a receipt'}
   const details = findings.filter(f=>f.blocked).map(f=>f.message).join('. ')
-  const summary = details || (reviewing ? difference || 'Check the highlighted quantities and unit prices.' :
+  const summary = reviewing && report && report.outcome!=='stopped' ? report.summary :
+    (reviewing ? details || difference || 'Check the highlighted quantities and unit prices.' :
     invoice.note || (status==='posted' ? 'Every line matches the purchase order. Posted to test accounting.' : 'Retry to confirm the accounting entry.'))
   return <article className="detail">
     <section className="scroll">
@@ -92,7 +97,7 @@ function Detail({invoice, data, entries, open, update, query, mobile, send, busy
       </header>
       <dl className="fields">
         <section><dt>Supplier</dt><dd>{title(d.supplier)}</dd></section>
-        <section><dt>Purchase order</dt><dd>{order ? <button type="button" className="link"
+        <section><dt>{reviewing && proposed?.outcome==='link'?'Proposed order':'Purchase order'}</dt><dd>{order ? <button type="button" className="link"
           onClick={()=>open('order')}>{order.po}</button> : d.po || 'Missing'}</dd></section>
         <section><dt>Invoice date</dt><dd>{formatDate(d.date)}</dd></section>
         <section><dt>Invoice total</dt><dd>{amount(d.total,d.currency)}</dd></section>
@@ -100,11 +105,17 @@ function Detail({invoice, data, entries, open, update, query, mobile, send, busy
       <section className={'finding '+status}>
         <Pair/>
         <section>
-          <h2><ScanLine/>{headings[status]}</h2>
+          <h2><ScanLine/>{reviewing && report && report.outcome!=='stopped' ? outcomes[report.outcome] :
+            pending && reviewing ? 'Investigation requested' : headings[status]}</h2>
           <p>{summary}</p>
-          {blocked && reviewing && <p className="block">A corrected invoice is required before posting.</p>}
+          {blocked && reviewing && !pending && <p className="block">Posting is blocked until the issue is resolved.</p>}
         </section>
       </section>
+      {(reviewing || report) && <button className="investigate-row" type="button" onClick={()=>open('investigation')}>
+        <FileSearch/><strong>{report?'View investigation':'Investigate with Gemini'}</strong>
+        <small>{report ? report.evidence.length+' tool calls · '+outcomes[report.outcome] :
+          data.gemini?'Check supporting records':'Setup required'}</small><ArrowRight/>
+      </button>}
       <section className="section-heading">
         <h2>Line items <small className="count">{d.lines.length}</small></h2>
         {changed.size>0 && <Switch label="Differences only" value={only} size="sm"
@@ -126,7 +137,7 @@ function Detail({invoice, data, entries, open, update, query, mobile, send, busy
       <button type="button" className="link quiet" aria-label="Activity" onClick={()=>open('activity')}><History/>Activity</button>
       {reviewing ? <HStack gap={2}>
         <button className="btn reject" type="button" onClick={()=>open('reject')}><X/>Reject</button>
-        {!blocked && <button className="btn primary" type="button" onClick={()=>open('approve')}><Check/>Approve &amp; post</button>}
+        {!blocked && <button className="btn primary" type="button" onClick={()=>open('approve')}><Check/>{proposed?'Confirm & post':'Approve & post'}</button>}
       </HStack> : status==='approved' ? <button className="btn primary" type="button" disabled={busy} onClick={send}>
         <Send/>Retry posting</button> : <Status status={status}/>}
     </footer>

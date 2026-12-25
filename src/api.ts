@@ -9,7 +9,31 @@ export type RecordStatus = 'review' | 'approved' | 'posted' | 'rejected'
 export type Invoice = {
   id: string; file_name: string; reader: string; document: Document; findings: Finding[]
   created: string; reviewed: string | null; posted: string | null; note: string; status: RecordStatus
+  investigation: Investigation | null
 }
+export type Tool = 'search_orders' | 'compare_order' | 'lookup_item' | 'check_ledger' | 'inspect_source'
+export type Evidence = {
+  id: string; name: Tool; args: Record<string,string>; turn: number; summary: string
+  facts: {
+    orders?: {po:string; shared_skus:number; items:number; total:string; date:string}[]
+    matches?: {number:string; receipt:string; total:string; by:string[]}[]
+    differences?: ({sku:string; field:string; invoice?:string; order?:string} | string)[]
+    catalogue?: {name:string; aliases:string[]}[]
+    po?:string; printed?:string; invoice_total?:string; order_total?:string; findings?:string[]
+    tax_rate?:string; total?:string; subtotal?:string; tax?:string; warnings?:string[]; truncated?:boolean
+  }
+}
+export type Investigation = {
+  id:string; model:string; created:string; elapsed_ms:number; turns:number; citations:string[]
+  outcome:'match'|'link'|'alias'|'review'|'duplicate'|'stopped'
+  summary:string; po:string; evidence:Evidence[]; warnings:string[]
+}
+export function proposal(invoice?:Invoice) {
+  const r=invoice?.investigation
+  return r && (r.outcome==='link' || r.outcome==='alias') ? r : undefined
+}
+export const duplicateRisk = (invoice: Invoice) =>
+  invoice.investigation?.evidence.some(e=>e.facts.matches?.length)
 export type Bill = {
   receipt: string; invoice_id: string; number: string; supplier: string
   total: string; currency: string; created: string
@@ -24,10 +48,10 @@ type Results = Score & {
 }
 export type Workspace = {
   orders: Order[]; invoices: Invoice[]; bills: Bill[]; samples: string[]
-  database: string; gemini: boolean; results: Results | null
+  database: string; gemini: boolean; results: Results | null; cases:Record<string,string>
 }
 export const statusNames = { review: 'Needs review', posted: 'Posted', approved: 'Approved', rejected: 'Rejected' }
-export type Modal = 'approve' | 'reject' | 'activity' | 'upload' | 'source' | 'demo' | 'order'
+export type Modal = 'approve' | 'reject' | 'activity' | 'upload' | 'source' | 'demo' | 'order' | 'investigation'
 export const keyOf = (s: string) => s.replace(/[\s./_-]/g, '').toUpperCase()
 export const title = (s: string) => !s ? 'Unknown supplier' : s === s.toUpperCase()
   ? s.toLowerCase().replace(/\b[a-z]/g, c => c.toUpperCase()) : s

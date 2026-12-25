@@ -20,6 +20,8 @@ load_dotenv(ROOT / ".env")
 SAMPLES = ROOT / "samples"
 FILES = [SAMPLES / f"INV-{n}.pdf" for n in range(1048, 1038, -1)]
 EXAMPLES = ["INV-1038.pdf", "INV-1037.png"]
+CASES = {"INV-1051.pdf": "Missing order number", "INV-1050.pdf": "Different product name",
+         "INV-1049.pdf": "Possible second bill"}
 
 
 class Decision(BaseModel):
@@ -75,7 +77,7 @@ def create_app(database=None, seed=True, purchase_orders=None):
         report = ROOT / "evaluation/results.json"
         return store.workspace() | dict(
             gemini=configured(), database="SQLite" if store.sqlite else "PostgreSQL",
-            samples=EXAMPLES,
+            samples=EXAMPLES, cases=CASES,
             results=json.loads(report.read_text())["summary"] if report.exists() else None)
 
     @app.get("/api/report")
@@ -92,10 +94,10 @@ def create_app(database=None, seed=True, purchase_orders=None):
 
     @app.post("/api/samples/{name}")
     async def sample(name: str):
-        if name not in EXAMPLES:
+        if name not in EXAMPLES and name not in CASES:
             raise HTTPException(404, "No such sample")
         path = SAMPLES / name
-        return await agent.ingest(path.read_bytes(), path.name)
+        return await agent.ingest(path.read_bytes(), path.name, investigate=name in CASES)
 
     @app.get("/api/invoices/{invoice_id}/preview")
     def show_page(invoice_id: str, page: int = 1):

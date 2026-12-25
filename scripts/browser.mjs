@@ -8,11 +8,12 @@ import { resolve } from 'node:path'
 import { chromium } from 'playwright-core'
 
 const url = 'http://127.0.0.1:18040'
+const live = process.argv.includes('--live')
 await mkdir('.local', { recursive: true })
 const temp = await mkdtemp(resolve('.local/browser-'))
 const server = spawn('.venv/bin/python', ['-m', 'uvicorn', 'lens.app:app',
   '--port', '18040', '--host', '127.0.0.1', '--no-proxy-headers'], {
-  env: { ...process.env, GEMINI_API_KEY: '', DATABASE_URL: 'sqlite:///' + temp + '/browser.db' },
+  env: { ...process.env, ...(live ? {} : { GEMINI_API_KEY: '' }), DATABASE_URL: 'sqlite:///' + temp + '/browser.db' },
   stdio: ['ignore', 'ignore', 'pipe'],
 })
 let browser
@@ -36,6 +37,10 @@ try {
   await heading('INV-1048')
   await page.locator('.pair path').first().waitFor({state:'attached'})
   await page.screenshot({path:'.local/inbox.png'})
+  await page.getByRole('button',{name:/Investigate with Gemini/}).click()
+  await heading('Invoice investigation')
+  assert.equal(await button('Run with Gemini').count(), live ? 1 : 0)
+  await button('Back to invoice').click()
   await page.getByRole('switch', {name:'Differences only'}).click()
   assert.equal(await page.locator('.items tbody tr').count(), 2)
   await button('View original').click()
@@ -58,6 +63,36 @@ try {
   await button('Accounting').click()
   await heading('Test accounting')
   assert.equal(await page.locator('.record').count(), 8)
+  await button('Upload invoice').click()
+  await dialog.getByText('Missing order number').click()
+  await heading('Invoice investigation')
+  await page.screenshot({path:'.local/case.png'})
+  if (live) {
+    await button('Run with Gemini').click()
+    await page.locator('dialog .verdict').waitFor({timeout:100000})
+    const outcome=await page.locator('dialog .verdict h3').innerText()
+    console.log('Live browser outcome',outcome)
+    assert.ok(await dialog.evaluate(el=>el.scrollWidth <= el.clientWidth))
+    assert.ok(await page.locator('dialog .verdict h3').evaluate(el=>el.clientHeight < 65))
+    await page.screenshot({path:'.local/live-case.png'})
+    assert.notEqual(outcome,'Investigation stopped')
+    await page.locator('dialog .trace details').first().locator('summary').click()
+    await page.locator('dialog .facts code').first().waitFor()
+    await button('Back to invoice').click()
+    await page.reload()
+    await page.getByRole('button',{name:/View investigation/}).waitFor()
+    if(outcome==='Order identified'){
+      await button('Confirm & post').click()
+      const approval=dialog.getByRole('button',{name:'Approve & post'})
+      assert.ok(await approval.isDisabled())
+      await dialog.locator('textarea').fill('Verified synthetic reference')
+      await approval.click()
+      await heading('Approved after review')
+    }
+  } else {
+    await button('Back to invoice').click()
+    assert.equal(await button('Approve & post').count(),0)
+  }
   await button('Evaluation').click()
   await heading('Document reading')
   await page.setViewportSize({width:390,height:844})
