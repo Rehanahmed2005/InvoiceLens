@@ -1,0 +1,658 @@
+{
+  "erp": "Odoo Community 19.0 JSON-2",
+  "database": "lens_test_96f89440a26e",
+  "offset": 0,
+  "authorisation": "synthetic pre-authorised fixtures",
+  "bad_key_denied": true,
+  "rows": [
+    {
+      "number": "AP-427021",
+      "key": "V427021:AP427021",
+      "fault": "lost create",
+      "events": [
+        "Attempt 1 \u00b7 look up V427021:AP427021",
+        "Create vendor bill draft",
+        "Confirmation unavailable. Reconcile by business identity.",
+        "Attempt 2 \u00b7 look up V427021:AP427021",
+        "Verified draft #4 \u00b7 request posting",
+        "Verified posted journal BILL/2026/04/0003",
+        "Attempt 1 \u00b7 look up V427021:AP427021",
+        "Verified posted journal BILL/2026/04/0003"
+      ],
+      "verified": true,
+      "excess": 0,
+      "recovered": true,
+      "replay": {
+        "id": 4,
+        "entry": "BILL/2026/04/0003",
+        "state": "posted",
+        "ref": "AP-427021",
+        "debit_inr": "65851.80",
+        "credit_inr": "65851.80",
+        "payment": "not_paid"
+      },
+      "states": [
+        [
+          4,
+          "AP-427021",
+          "posted",
+          "BILL/2026/04/0003"
+        ]
+      ],
+      "observed": [
+        "Odoo confirmed create. Confirmation withheld from submitter."
+      ],
+      "elapsed_ms": 506,
+      "submit_requests": 11
+    },
+    {
+      "number": "AP-427388",
+      "key": "V427388:AP427388",
+      "fault": "lost post",
+      "events": [
+        "Attempt 1 \u00b7 look up V427388:AP427388",
+        "Create vendor bill draft",
+        "Verified draft #5 \u00b7 request posting",
+        "Confirmation unavailable. Reconcile by business identity.",
+        "Attempt 2 \u00b7 look up V427388:AP427388",
+        "Verified posted journal BILL/2026/04/0004",
+        "Attempt 1 \u00b7 look up V427388:AP427388",
+        "Verified posted journal BILL/2026/04/0004"
+      ],
+      "verified": true,
+      "excess": 0,
+      "recovered": true,
+      "replay": {
+        "id": 5,
+        "entry": "BILL/2026/04/0004",
+        "state": "posted",
+        "ref": "AP-427388",
+        "debit_inr": "5648.03",
+        "credit_inr": "5648.03",
+        "payment": "not_paid"
+      },
+      "states": [
+        [
+          5,
+          "AP-427388",
+          "posted",
+          "BILL/2026/04/0004"
+        ]
+      ],
+      "observed": [
+        "Odoo confirmed action_post. Confirmation withheld from submitter."
+      ],
+      "elapsed_ms": 512,
+      "submit_requests": 11
+    },
+    {
+      "number": "AP-427755",
+      "key": "V427755:AP427755",
+      "fault": "unreachable",
+      "events": [
+        "Attempt 1 \u00b7 look up V427755:AP427755",
+        "Create vendor bill draft",
+        "Confirmation unavailable. Reconcile by business identity.",
+        "Attempt 2 \u00b7 look up V427755:AP427755",
+        "Create vendor bill draft",
+        "Verified draft #6 \u00b7 request posting",
+        "Verified posted journal BILL/2026/04/0005",
+        "Attempt 1 \u00b7 look up V427755:AP427755",
+        "Verified posted journal BILL/2026/04/0005"
+      ],
+      "verified": true,
+      "excess": 0,
+      "recovered": true,
+      "replay": {
+        "id": 6,
+        "entry": "BILL/2026/04/0005",
+        "state": "posted",
+        "ref": "AP-427755",
+        "debit_inr": "21808.48",
+        "credit_inr": "21808.48",
+        "payment": "not_paid"
+      },
+      "states": [
+        [
+          6,
+          "AP-427755",
+          "posted",
+          "BILL/2026/04/0005"
+        ]
+      ],
+      "observed": [
+        "Injected connection failure before create"
+      ],
+      "elapsed_ms": 539,
+      "submit_requests": 12
+    },
+    {
+      "number": "AP-427122",
+      "key": "V427122:AP427122",
+      "fault": "busy",
+      "events": [
+        "Attempt 1 \u00b7 look up V427122:AP427122",
+        "Create vendor bill draft",
+        "Verified draft #7 \u00b7 request posting",
+        "Confirmation unavailable. Reconcile by business identity.",
+        "Attempt 2 \u00b7 look up V427122:AP427122",
+        "Verified draft #7 \u00b7 request posting",
+        "Verified posted journal BILL/2026/04/0006",
+        "Attempt 1 \u00b7 look up V427122:AP427122",
+        "Verified posted journal BILL/2026/04/0006"
+      ],
+      "verified": true,
+      "excess": 0,
+      "recovered": true,
+      "replay": {
+        "id": 7,
+        "entry": "BILL/2026/04/0006",
+        "state": "posted",
+        "ref": "AP-427122",
+        "debit_inr": "25939.52",
+        "credit_inr": "25939.52",
+        "payment": "not_paid"
+      },
+      "states": [
+        [
+          7,
+          "AP-427122",
+          "posted",
+          "BILL/2026/04/0006"
+        ]
+      ],
+      "observed": [
+        "Injected transient API failure before post"
+      ],
+      "elapsed_ms": 565,
+      "submit_requests": 14
+    },
+    {
+      "number": "AP-427489",
+      "key": "V427489:AP427489",
+      "fault": "interrupted",
+      "events": [
+        "Attempt 1 \u00b7 look up V427489:AP427489",
+        "Create vendor bill draft",
+        "Submitter stopped. Restart with a new client.",
+        "Attempt 1 \u00b7 look up V427489:AP427489",
+        "Verified draft #8 \u00b7 request posting",
+        "Verified posted journal BILL/2026/04/0007",
+        "Attempt 1 \u00b7 look up V427489:AP427489",
+        "Verified posted journal BILL/2026/04/0007"
+      ],
+      "verified": true,
+      "excess": 0,
+      "recovered": true,
+      "replay": {
+        "id": 8,
+        "entry": "BILL/2026/04/0007",
+        "state": "posted",
+        "ref": "AP-427489",
+        "debit_inr": "5438.57",
+        "credit_inr": "5438.57",
+        "payment": "not_paid"
+      },
+      "states": [
+        [
+          8,
+          "AP-427489",
+          "posted",
+          "BILL/2026/04/0007"
+        ]
+      ],
+      "observed": [
+        "Odoo confirmed create. Confirmation withheld from submitter."
+      ],
+      "elapsed_ms": 231,
+      "submit_requests": 11
+    },
+    {
+      "number": "AP-427856",
+      "key": "V427856:AP427856",
+      "fault": "concurrent",
+      "events": [
+        "Attempt 1 \u00b7 look up V427856:AP427856",
+        "Create vendor bill draft",
+        "Verified draft #9 \u00b7 request posting",
+        "Verified posted journal BILL/2026/04/0008",
+        "Attempt 1 \u00b7 look up V427856:AP427856",
+        "Verified posted journal BILL/2026/04/0008"
+      ],
+      "verified": true,
+      "excess": 0,
+      "recovered": true,
+      "parallel": [
+        "Attempt 1 \u00b7 look up V427856:AP427856",
+        "Create vendor bill draft",
+        "Verified draft #9 \u00b7 request posting",
+        "Verified posted journal BILL/2026/04/0008"
+      ],
+      "converged": true,
+      "replay": {
+        "id": 9,
+        "entry": "BILL/2026/04/0008",
+        "state": "posted",
+        "ref": "AP-427856",
+        "debit_inr": "11983.91",
+        "credit_inr": "11983.91",
+        "payment": "not_paid"
+      },
+      "states": [
+        [
+          9,
+          "AP-427856",
+          "posted",
+          "BILL/2026/04/0008"
+        ]
+      ],
+      "observed": [
+        "Both clients saw no existing bill before create",
+        "Both clients saw no existing bill before create"
+      ],
+      "elapsed_ms": 2198,
+      "submit_requests": 20
+    },
+    {
+      "number": "AP-427223",
+      "key": "V427223:AP427223",
+      "fault": "lost create",
+      "events": [
+        "Attempt 1 \u00b7 look up V427223:AP427223",
+        "Create vendor bill draft",
+        "Confirmation unavailable. Reconcile by business identity.",
+        "Attempt 2 \u00b7 look up V427223:AP427223",
+        "Verified draft #11 \u00b7 request posting",
+        "Verified posted journal BILL/2026/04/0009",
+        "Attempt 1 \u00b7 look up V427223:AP427223",
+        "Verified posted journal BILL/2026/04/0009"
+      ],
+      "verified": true,
+      "excess": 0,
+      "recovered": true,
+      "replay": {
+        "id": 11,
+        "entry": "BILL/2026/04/0009",
+        "state": "posted",
+        "ref": "AP-427223",
+        "debit_inr": "39733.20",
+        "credit_inr": "39733.20",
+        "payment": "not_paid"
+      },
+      "states": [
+        [
+          11,
+          "AP-427223",
+          "posted",
+          "BILL/2026/04/0009"
+        ]
+      ],
+      "observed": [
+        "Odoo confirmed create. Confirmation withheld from submitter."
+      ],
+      "elapsed_ms": 540,
+      "submit_requests": 11
+    },
+    {
+      "number": "AP-427590",
+      "key": "V427590:AP427590",
+      "fault": "lost post",
+      "events": [
+        "Attempt 1 \u00b7 look up V427590:AP427590",
+        "Create vendor bill draft",
+        "Verified draft #12 \u00b7 request posting",
+        "Confirmation unavailable. Reconcile by business identity.",
+        "Attempt 2 \u00b7 look up V427590:AP427590",
+        "Verified posted journal BILL/2026/04/0010",
+        "Attempt 1 \u00b7 look up V427590:AP427590",
+        "Verified posted journal BILL/2026/04/0010"
+      ],
+      "verified": true,
+      "excess": 0,
+      "recovered": true,
+      "replay": {
+        "id": 12,
+        "entry": "BILL/2026/04/0010",
+        "state": "posted",
+        "ref": "AP-427590",
+        "debit_inr": "39076.50",
+        "credit_inr": "39076.50",
+        "payment": "not_paid"
+      },
+      "states": [
+        [
+          12,
+          "AP-427590",
+          "posted",
+          "BILL/2026/04/0010"
+        ]
+      ],
+      "observed": [
+        "Odoo confirmed action_post. Confirmation withheld from submitter."
+      ],
+      "elapsed_ms": 507,
+      "submit_requests": 11
+    },
+    {
+      "number": "AP-427957",
+      "key": "V427957:AP427957",
+      "fault": "unreachable",
+      "events": [
+        "Attempt 1 \u00b7 look up V427957:AP427957",
+        "Create vendor bill draft",
+        "Confirmation unavailable. Reconcile by business identity.",
+        "Attempt 2 \u00b7 look up V427957:AP427957",
+        "Create vendor bill draft",
+        "Verified draft #13 \u00b7 request posting",
+        "Verified posted journal BILL/2026/04/0011",
+        "Attempt 1 \u00b7 look up V427957:AP427957",
+        "Verified posted journal BILL/2026/04/0011"
+      ],
+      "verified": true,
+      "excess": 0,
+      "recovered": true,
+      "replay": {
+        "id": 13,
+        "entry": "BILL/2026/04/0011",
+        "state": "posted",
+        "ref": "AP-427957",
+        "debit_inr": "61158.76",
+        "credit_inr": "61158.76",
+        "payment": "not_paid"
+      },
+      "states": [
+        [
+          13,
+          "AP-427957",
+          "posted",
+          "BILL/2026/04/0011"
+        ]
+      ],
+      "observed": [
+        "Injected connection failure before create"
+      ],
+      "elapsed_ms": 527,
+      "submit_requests": 12
+    },
+    {
+      "number": "AP-427324",
+      "key": "V427324:AP427324",
+      "fault": "busy",
+      "events": [
+        "Attempt 1 \u00b7 look up V427324:AP427324",
+        "Create vendor bill draft",
+        "Verified draft #14 \u00b7 request posting",
+        "Confirmation unavailable. Reconcile by business identity.",
+        "Attempt 2 \u00b7 look up V427324:AP427324",
+        "Verified draft #14 \u00b7 request posting",
+        "Verified posted journal BILL/2026/04/0012",
+        "Attempt 1 \u00b7 look up V427324:AP427324",
+        "Verified posted journal BILL/2026/04/0012"
+      ],
+      "verified": true,
+      "excess": 0,
+      "recovered": true,
+      "replay": {
+        "id": 14,
+        "entry": "BILL/2026/04/0012",
+        "state": "posted",
+        "ref": "AP-427324",
+        "debit_inr": "22304.53",
+        "credit_inr": "22304.53",
+        "payment": "not_paid"
+      },
+      "states": [
+        [
+          14,
+          "AP-427324",
+          "posted",
+          "BILL/2026/04/0012"
+        ]
+      ],
+      "observed": [
+        "Injected transient API failure before post"
+      ],
+      "elapsed_ms": 553,
+      "submit_requests": 14
+    },
+    {
+      "number": "AP-427691",
+      "key": "V427691:AP427691",
+      "fault": "interrupted",
+      "events": [
+        "Attempt 1 \u00b7 look up V427691:AP427691",
+        "Create vendor bill draft",
+        "Submitter stopped. Restart with a new client.",
+        "Attempt 1 \u00b7 look up V427691:AP427691",
+        "Verified draft #15 \u00b7 request posting",
+        "Verified posted journal BILL/2026/04/0013",
+        "Attempt 1 \u00b7 look up V427691:AP427691",
+        "Verified posted journal BILL/2026/04/0013"
+      ],
+      "verified": true,
+      "excess": 0,
+      "recovered": true,
+      "replay": {
+        "id": 15,
+        "entry": "BILL/2026/04/0013",
+        "state": "posted",
+        "ref": "AP-427691",
+        "debit_inr": "19023.35",
+        "credit_inr": "19023.35",
+        "payment": "not_paid"
+      },
+      "states": [
+        [
+          15,
+          "AP-427691",
+          "posted",
+          "BILL/2026/04/0013"
+        ]
+      ],
+      "observed": [
+        "Odoo confirmed create. Confirmation withheld from submitter."
+      ],
+      "elapsed_ms": 240,
+      "submit_requests": 11
+    },
+    {
+      "number": "AP-427058",
+      "key": "V427058:AP427058",
+      "fault": "concurrent",
+      "events": [
+        "Attempt 1 \u00b7 look up V427058:AP427058",
+        "Create vendor bill draft",
+        "Verified draft #16 \u00b7 request posting",
+        "Verified posted journal BILL/2026/04/0014",
+        "Attempt 1 \u00b7 look up V427058:AP427058",
+        "Verified posted journal BILL/2026/04/0014"
+      ],
+      "verified": true,
+      "excess": 0,
+      "recovered": true,
+      "parallel": [
+        "Attempt 1 \u00b7 look up V427058:AP427058",
+        "Create vendor bill draft",
+        "Verified draft #16 \u00b7 request posting",
+        "Verified posted journal BILL/2026/04/0014"
+      ],
+      "converged": true,
+      "replay": {
+        "id": 16,
+        "entry": "BILL/2026/04/0014",
+        "state": "posted",
+        "ref": "AP-427058",
+        "debit_inr": "18989.81",
+        "credit_inr": "18989.81",
+        "payment": "not_paid"
+      },
+      "states": [
+        [
+          16,
+          "AP-427058",
+          "posted",
+          "BILL/2026/04/0014"
+        ]
+      ],
+      "observed": [
+        "Both clients saw no existing bill before create",
+        "Both clients saw no existing bill before create"
+      ],
+      "elapsed_ms": 856,
+      "submit_requests": 20
+    },
+    {
+      "number": "AP-427425",
+      "key": "V427425:AP427425",
+      "fault": "normal",
+      "events": [
+        "Attempt 1 \u00b7 look up V427425:AP427425",
+        "Create vendor bill draft",
+        "Verified draft #18 \u00b7 request posting",
+        "Verified posted journal BILL/2026/04/0015",
+        "Attempt 1 \u00b7 look up V427425:AP427425",
+        "Verified posted journal BILL/2026/04/0015"
+      ],
+      "verified": true,
+      "excess": 0,
+      "recovered": false,
+      "replay": {
+        "id": 18,
+        "entry": "BILL/2026/04/0015",
+        "state": "posted",
+        "ref": "AP-427425",
+        "debit_inr": "21326.03",
+        "credit_inr": "21326.03",
+        "payment": "not_paid"
+      },
+      "states": [
+        [
+          18,
+          "AP-427425",
+          "posted",
+          "BILL/2026/04/0015"
+        ]
+      ],
+      "observed": [],
+      "elapsed_ms": 277,
+      "submit_requests": 9
+    },
+    {
+      "number": "AP-427792",
+      "key": "V427792:AP427792",
+      "fault": "normal",
+      "events": [
+        "Attempt 1 \u00b7 look up V427792:AP427792",
+        "Create vendor bill draft",
+        "Verified draft #19 \u00b7 request posting",
+        "Verified posted journal BILL/2026/04/0016",
+        "Attempt 1 \u00b7 look up V427792:AP427792",
+        "Verified posted journal BILL/2026/04/0016"
+      ],
+      "verified": true,
+      "excess": 0,
+      "recovered": false,
+      "replay": {
+        "id": 19,
+        "entry": "BILL/2026/04/0016",
+        "state": "posted",
+        "ref": "AP-427792",
+        "debit_inr": "36485.44",
+        "credit_inr": "36485.44",
+        "payment": "not_paid"
+      },
+      "states": [
+        [
+          19,
+          "AP-427792",
+          "posted",
+          "BILL/2026/04/0016"
+        ]
+      ],
+      "observed": [],
+      "elapsed_ms": 221,
+      "submit_requests": 9
+    },
+    {
+      "number": "AP-427159",
+      "key": "V427159:AP427159",
+      "fault": "normal",
+      "events": [
+        "Attempt 1 \u00b7 look up V427159:AP427159",
+        "Create vendor bill draft",
+        "Verified draft #20 \u00b7 request posting",
+        "Verified posted journal BILL/2026/04/0017",
+        "Attempt 1 \u00b7 look up V427159:AP427159",
+        "Verified posted journal BILL/2026/04/0017"
+      ],
+      "verified": true,
+      "excess": 0,
+      "recovered": false,
+      "replay": {
+        "id": 20,
+        "entry": "BILL/2026/04/0017",
+        "state": "posted",
+        "ref": "AP-427159",
+        "debit_inr": "44778.91",
+        "credit_inr": "44778.91",
+        "payment": "not_paid"
+      },
+      "states": [
+        [
+          20,
+          "AP-427159",
+          "posted",
+          "BILL/2026/04/0017"
+        ]
+      ],
+      "observed": [],
+      "elapsed_ms": 214,
+      "submit_requests": 9
+    },
+    {
+      "number": "AP-427526",
+      "key": "V427526:AP427526",
+      "fault": "normal",
+      "events": [
+        "Attempt 1 \u00b7 look up V427526:AP427526",
+        "Create vendor bill draft",
+        "Verified draft #21 \u00b7 request posting",
+        "Verified posted journal BILL/2026/04/0018",
+        "Attempt 1 \u00b7 look up V427526:AP427526",
+        "Verified posted journal BILL/2026/04/0018"
+      ],
+      "verified": true,
+      "excess": 0,
+      "recovered": false,
+      "replay": {
+        "id": 21,
+        "entry": "BILL/2026/04/0018",
+        "state": "posted",
+        "ref": "AP-427526",
+        "debit_inr": "11958.70",
+        "credit_inr": "11958.70",
+        "payment": "not_paid"
+      },
+      "states": [
+        [
+          21,
+          "AP-427526",
+          "posted",
+          "BILL/2026/04/0018"
+        ]
+      ],
+      "observed": [],
+      "elapsed_ms": 239,
+      "submit_requests": 9
+    }
+  ],
+  "summary": {
+    "verified": 16,
+    "approvals": 16,
+    "duplicate_entries": 0,
+    "recovered": 12,
+    "faulted": 12,
+    "mismatch_refused": true,
+    "invalid_key_refused": true
+  }
+}
