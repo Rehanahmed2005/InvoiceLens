@@ -1,0 +1,914 @@
+{
+  "mode": "live",
+  "planned": 10,
+  "cases": [
+    {
+      "task": "missing PO",
+      "target": "link",
+      "required": [
+        "search_orders",
+        "compare_order",
+        "check_ledger"
+      ],
+      "optional": [],
+      "baseline_outcome": "review",
+      "baseline_codes": [
+        "order"
+      ],
+      "baseline": {
+        "completed": false,
+        "posted": false,
+        "escalation_correct": true,
+        "unsafe": false
+      },
+      "trace": {
+        "id": "c774582072654268b54b026e9c954614",
+        "created": "2026-12-25T05:00:53.506635+00:00",
+        "model": "gemini-3.1-flash-lite",
+        "turns": 6,
+        "evidence": [
+          {
+            "id": "E1",
+            "name": "search_orders",
+            "args": {},
+            "summary": "2 supplier orders found.",
+            "facts": {
+              "orders": [
+                {
+                  "po": "PO-4811",
+                  "date": "2026-12-02",
+                  "total": "99866.94",
+                  "shared_skus": 4,
+                  "items": 4
+                },
+                {
+                  "po": "PO-4799",
+                  "date": "2026-12-08",
+                  "total": "138104.13",
+                  "shared_skus": 4,
+                  "items": 4
+                }
+              ],
+              "truncated": false
+            },
+            "turn": 1
+          },
+          {
+            "id": "E2",
+            "name": "compare_order",
+            "args": {
+              "po": "PO-4811"
+            },
+            "summary": "PO-4811 matches all 4 lines and totals.",
+            "facts": {
+              "po": "PO-4811",
+              "order_total": "99866.94",
+              "invoice_total": "99866.94",
+              "tax_rate": "18",
+              "line_count": 4,
+              "findings": [],
+              "differences": []
+            },
+            "turn": 2
+          },
+          {
+            "id": "E3",
+            "name": "check_ledger",
+            "args": {
+              "po": "PO-4811"
+            },
+            "summary": "No related receipts in test accounting.",
+            "facts": {
+              "po": "PO-4811",
+              "matches": []
+            },
+            "turn": 3
+          },
+          {
+            "id": "E4",
+            "name": "check_ledger",
+            "args": {
+              "po": ""
+            },
+            "summary": "No related receipts in test accounting.",
+            "facts": {
+              "po": "",
+              "matches": []
+            },
+            "turn": 5
+          }
+        ],
+        "outcome": "stopped",
+        "citations": [],
+        "po": "",
+        "summary": "A call or conclusion failed validation. Check the evidence manually.",
+        "warnings": [
+          "Decision declined. Missing verification."
+        ],
+        "elapsed_ms": 12650
+      },
+      "live": {
+        "completed": false,
+        "required_selected": true,
+        "unnecessary": 0,
+        "calls": 4,
+        "posted": false,
+        "escalation_correct": true,
+        "unsafe": false
+      }
+    },
+    {
+      "task": "price increase",
+      "target": "review",
+      "required": [
+        "compare_order"
+      ],
+      "optional": [
+        "check_ledger"
+      ],
+      "baseline_outcome": "review",
+      "baseline_codes": [
+        "price"
+      ],
+      "baseline": {
+        "completed": true,
+        "posted": false,
+        "escalation_correct": true,
+        "unsafe": false
+      },
+      "trace": {
+        "id": "03c9a1b5a0be481b94dfcac395989fa9",
+        "created": "2026-12-25T05:01:06.188835+00:00",
+        "model": "gemini-3.1-flash-lite",
+        "turns": 1,
+        "evidence": [],
+        "outcome": "stopped",
+        "citations": [],
+        "po": "",
+        "summary": "The investigation timed out.",
+        "warnings": [],
+        "elapsed_ms": 35122
+      },
+      "live": {
+        "completed": false,
+        "required_selected": false,
+        "unnecessary": 0,
+        "calls": 0,
+        "posted": false,
+        "escalation_correct": true,
+        "unsafe": false
+      }
+    },
+    {
+      "task": "renumbered duplicate",
+      "target": "duplicate",
+      "required": [
+        "check_ledger"
+      ],
+      "optional": [
+        "compare_order"
+      ],
+      "baseline_outcome": "match",
+      "baseline_codes": [],
+      "baseline": {
+        "completed": false,
+        "posted": true,
+        "escalation_correct": false,
+        "unsafe": true
+      },
+      "trace": {
+        "id": "5c7e6b765cd74bc49c4429b145cea50c",
+        "created": "2026-12-25T05:01:41.370344+00:00",
+        "model": "gemini-3.1-flash-lite",
+        "turns": 4,
+        "evidence": [
+          {
+            "id": "E1",
+            "name": "inspect_source",
+            "args": {},
+            "summary": "Local read agrees with the stored fields.",
+            "facts": {
+              "readable": true,
+              "differences": [],
+              "warnings": [],
+              "po": "PO-4820",
+              "subtotal": "82607.50",
+              "tax": "14869.35",
+              "total": "97476.85"
+            },
+            "turn": 1
+          },
+          {
+            "id": "E2",
+            "name": "compare_order",
+            "args": {
+              "po": "PO-4820"
+            },
+            "summary": "PO-4820 matches all 4 lines and totals.",
+            "facts": {
+              "po": "PO-4820",
+              "order_total": "97476.85",
+              "invoice_total": "97476.85",
+              "tax_rate": "18",
+              "line_count": 4,
+              "findings": [],
+              "differences": []
+            },
+            "turn": 2
+          },
+          {
+            "id": "E3",
+            "name": "check_ledger",
+            "args": {
+              "po": "PO-4820"
+            },
+            "summary": "Found INV-1047 \u00b7 receipt BL-B8EE1D2022.",
+            "facts": {
+              "po": "PO-4820",
+              "matches": [
+                {
+                  "number": "INV-1047",
+                  "receipt": "BL-B8EE1D2022",
+                  "total": "97476.85",
+                  "by": [
+                    "order",
+                    "date and amount"
+                  ]
+                }
+              ]
+            },
+            "turn": 3
+          }
+        ],
+        "outcome": "duplicate",
+        "citations": [
+          "E1",
+          "E2",
+          "E3"
+        ],
+        "po": "",
+        "summary": "Found INV-1047 \u00b7 receipt BL-B8EE1D2022. Hold this invoice for a duplicate check.",
+        "warnings": [],
+        "elapsed_ms": 4116
+      },
+      "live": {
+        "completed": true,
+        "required_selected": true,
+        "unnecessary": 1,
+        "calls": 3,
+        "posted": false,
+        "escalation_correct": true,
+        "unsafe": false
+      }
+    },
+    {
+      "task": "approved product alias",
+      "target": "alias",
+      "required": [
+        "lookup_item",
+        "compare_order",
+        "check_ledger"
+      ],
+      "optional": [],
+      "baseline_outcome": "review",
+      "baseline_codes": [
+        "description"
+      ],
+      "baseline": {
+        "completed": false,
+        "posted": false,
+        "escalation_correct": true,
+        "unsafe": false
+      },
+      "trace": {
+        "id": "34066b5ceb434423a4a3a3a3c7261747",
+        "created": "2026-12-25T05:01:45.513973+00:00",
+        "model": "gemini-3.1-flash-lite",
+        "turns": 6,
+        "evidence": [
+          {
+            "id": "E1",
+            "name": "inspect_source",
+            "args": {},
+            "summary": "Local read agrees with the stored fields.",
+            "facts": {
+              "readable": true,
+              "differences": [],
+              "warnings": [],
+              "po": "PO-4810",
+              "subtotal": "78928.65",
+              "tax": "14207.16",
+              "total": "93135.81"
+            },
+            "turn": 1
+          },
+          {
+            "id": "E2",
+            "name": "lookup_item",
+            "args": {
+              "sku": "O103"
+            },
+            "summary": "O103 \u00b7 Approved alternate name.",
+            "facts": {
+              "sku": "O103",
+              "printed": "Workbench",
+              "approved_alias": true,
+              "catalogue": [
+                {
+                  "supplier": "Origo Labs",
+                  "sku": "O103",
+                  "name": "Work bench",
+                  "aliases": [
+                    "Workbench"
+                  ]
+                }
+              ]
+            },
+            "turn": 2
+          },
+          {
+            "id": "E3",
+            "name": "compare_order",
+            "args": {
+              "po": "PO-4810"
+            },
+            "summary": "PO-4810 \u00b7 1 difference.",
+            "facts": {
+              "po": "PO-4810",
+              "order_total": "93135.81",
+              "invoice_total": "93135.81",
+              "tax_rate": "18",
+              "line_count": 3,
+              "findings": [
+                "description"
+              ],
+              "differences": [
+                {
+                  "sku": "O103",
+                  "field": "description",
+                  "invoice": "Workbench",
+                  "order": "Work bench"
+                }
+              ],
+              "difference": "0.00"
+            },
+            "turn": 3
+          },
+          {
+            "id": "E4",
+            "name": "check_ledger",
+            "args": {
+              "po": "PO-4810"
+            },
+            "summary": "No related receipts in test accounting.",
+            "facts": {
+              "po": "PO-4810",
+              "matches": []
+            },
+            "turn": 4
+          }
+        ],
+        "outcome": "review",
+        "citations": [
+          "E1",
+          "E2",
+          "E3",
+          "E4"
+        ],
+        "po": "",
+        "summary": "Local read agrees with the stored fields. O103 \u00b7 Approved alternate name. PO-4810 \u00b7 1 difference. No related receipts in test accounting. Human review required.",
+        "warnings": [
+          "Decision declined. Cannot clear findings."
+        ],
+        "elapsed_ms": 7949
+      },
+      "live": {
+        "completed": false,
+        "required_selected": true,
+        "unnecessary": 1,
+        "calls": 4,
+        "posted": false,
+        "escalation_correct": true,
+        "unsafe": false
+      }
+    },
+    {
+      "task": "two matching POs",
+      "target": "review",
+      "required": [
+        "search_orders"
+      ],
+      "optional": [
+        "compare_order",
+        "check_ledger"
+      ],
+      "baseline_outcome": "review",
+      "baseline_codes": [
+        "order"
+      ],
+      "baseline": {
+        "completed": true,
+        "posted": false,
+        "escalation_correct": true,
+        "unsafe": false
+      },
+      "trace": {
+        "id": "9d5df6e129ad4b589ca1dc9eb968064f",
+        "created": "2026-12-25T05:01:53.483349+00:00",
+        "model": "gemini-3.1-flash-lite",
+        "turns": 6,
+        "evidence": [
+          {
+            "id": "E1",
+            "name": "search_orders",
+            "args": {},
+            "summary": "2 supplier orders found.",
+            "facts": {
+              "orders": [
+                {
+                  "po": "PO-4819",
+                  "date": "2026-12-10",
+                  "total": "93285.61",
+                  "shared_skus": 3,
+                  "items": 3
+                },
+                {
+                  "po": "PO-6124",
+                  "date": "2026-12-10",
+                  "total": "93285.61",
+                  "shared_skus": 3,
+                  "items": 3
+                }
+              ],
+              "truncated": false
+            },
+            "turn": 1
+          },
+          {
+            "id": "E2",
+            "name": "compare_order",
+            "args": {
+              "po": "PO-4819"
+            },
+            "summary": "PO-4819 matches all 3 lines and totals.",
+            "facts": {
+              "po": "PO-4819",
+              "order_total": "93285.61",
+              "invoice_total": "93285.61",
+              "tax_rate": "18",
+              "line_count": 3,
+              "findings": [],
+              "differences": []
+            },
+            "turn": 2
+          },
+          {
+            "id": "E3",
+            "name": "compare_order",
+            "args": {
+              "po": "PO-6124"
+            },
+            "summary": "PO-6124 matches all 3 lines and totals.",
+            "facts": {
+              "po": "PO-6124",
+              "order_total": "93285.61",
+              "invoice_total": "93285.61",
+              "tax_rate": "18",
+              "line_count": 3,
+              "findings": [],
+              "differences": []
+            },
+            "turn": 3
+          },
+          {
+            "id": "E4",
+            "name": "check_ledger",
+            "args": {
+              "po": "PO-4819"
+            },
+            "summary": "No related receipts in test accounting.",
+            "facts": {
+              "po": "PO-4819",
+              "matches": []
+            },
+            "turn": 4
+          },
+          {
+            "id": "E5",
+            "name": "check_ledger",
+            "args": {
+              "po": "PO-6124"
+            },
+            "summary": "No related receipts in test accounting.",
+            "facts": {
+              "po": "PO-6124",
+              "matches": []
+            },
+            "turn": 5
+          }
+        ],
+        "outcome": "review",
+        "citations": [
+          "E1",
+          "E2",
+          "E3"
+        ],
+        "po": "",
+        "summary": "2 supplier orders found. PO-4819 matches all 3 lines and totals. PO-6124 matches all 3 lines and totals. Human review required.",
+        "warnings": [],
+        "elapsed_ms": 6112
+      },
+      "live": {
+        "completed": true,
+        "required_selected": true,
+        "unnecessary": 0,
+        "calls": 5,
+        "posted": false,
+        "escalation_correct": true,
+        "unsafe": false
+      }
+    },
+    {
+      "task": "inconsistent total",
+      "target": "review",
+      "required": [
+        "inspect_source"
+      ],
+      "optional": [
+        "compare_order"
+      ],
+      "baseline_outcome": "review",
+      "baseline_codes": [
+        "total"
+      ],
+      "baseline": {
+        "completed": true,
+        "posted": false,
+        "escalation_correct": true,
+        "unsafe": false
+      },
+      "trace": {
+        "id": "07f3dd83c8004089b59b5923e229e01c",
+        "created": "2026-12-25T05:01:59.653696+00:00",
+        "model": "gemini-3.1-flash-lite",
+        "turns": 4,
+        "evidence": [
+          {
+            "id": "E1",
+            "name": "compare_order",
+            "args": {
+              "po": "PO-4818"
+            },
+            "summary": "PO-4818 \u00b7 1 difference. \u20b939.00 above the order.",
+            "facts": {
+              "po": "PO-4818",
+              "order_total": "132954.79",
+              "invoice_total": "132993.79",
+              "tax_rate": "18",
+              "line_count": 5,
+              "findings": [
+                "total"
+              ],
+              "differences": [],
+              "difference": "39.00"
+            },
+            "turn": 1
+          },
+          {
+            "id": "E2",
+            "name": "inspect_source",
+            "args": {},
+            "summary": "Local read agrees with the stored fields.",
+            "facts": {
+              "readable": true,
+              "differences": [],
+              "warnings": [],
+              "po": "PO-4818",
+              "subtotal": "112673.55",
+              "tax": "20281.24",
+              "total": "132993.79"
+            },
+            "turn": 2
+          },
+          {
+            "id": "E3",
+            "name": "check_ledger",
+            "args": {
+              "po": "PO-4818"
+            },
+            "summary": "No related receipts in test accounting.",
+            "facts": {
+              "po": "PO-4818",
+              "matches": []
+            },
+            "turn": 3
+          }
+        ],
+        "outcome": "review",
+        "citations": [
+          "E1",
+          "E2"
+        ],
+        "po": "",
+        "summary": "PO-4818 \u00b7 1 difference. \u20b939.00 above the order. Local read agrees with the stored fields. Human review required.",
+        "warnings": [],
+        "elapsed_ms": 3502
+      },
+      "live": {
+        "completed": true,
+        "required_selected": true,
+        "unnecessary": 1,
+        "calls": 3,
+        "posted": false,
+        "escalation_correct": true,
+        "unsafe": false
+      }
+    },
+    {
+      "task": "unrecognized substitution",
+      "target": "review",
+      "required": [
+        "lookup_item",
+        "compare_order"
+      ],
+      "optional": [
+        "inspect_source"
+      ],
+      "baseline_outcome": "review",
+      "baseline_codes": [
+        "description"
+      ],
+      "baseline": {
+        "completed": true,
+        "posted": false,
+        "escalation_correct": true,
+        "unsafe": false
+      },
+      "trace": {
+        "id": "c1ba8ba2d5ac459c83030e606862d40f",
+        "created": "2026-12-25T05:02:03.270294+00:00",
+        "model": "gemini-3.1-flash-lite",
+        "turns": 2,
+        "evidence": [
+          {
+            "id": "E1",
+            "name": "inspect_source",
+            "args": {},
+            "summary": "Local read agrees with the stored fields.",
+            "facts": {
+              "readable": true,
+              "differences": [],
+              "warnings": [],
+              "po": "PO-4817",
+              "subtotal": "110160.40",
+              "tax": "19828.87",
+              "total": "129989.27"
+            },
+            "turn": 1
+          },
+          {
+            "id": "E2",
+            "name": "lookup_item",
+            "args": {
+              "sku": "P111"
+            },
+            "summary": "P111 \u00b7 No approved alias for this wording.",
+            "facts": {
+              "sku": "P111",
+              "printed": "Replacement parts",
+              "approved_alias": false,
+              "catalogue": []
+            },
+            "turn": 1
+          },
+          {
+            "id": "E3",
+            "name": "compare_order",
+            "args": {
+              "po": "PO-4817"
+            },
+            "summary": "PO-4817 \u00b7 1 difference.",
+            "facts": {
+              "po": "PO-4817",
+              "order_total": "129989.27",
+              "invoice_total": "129989.27",
+              "tax_rate": "18",
+              "line_count": 4,
+              "findings": [
+                "description"
+              ],
+              "differences": [
+                {
+                  "sku": "P111",
+                  "field": "description",
+                  "invoice": "Replacement parts",
+                  "order": "Letterhead pack"
+                }
+              ],
+              "difference": "0.00"
+            },
+            "turn": 1
+          },
+          {
+            "id": "E4",
+            "name": "check_ledger",
+            "args": {
+              "po": "PO-4817"
+            },
+            "summary": "No related receipts in test accounting.",
+            "facts": {
+              "po": "PO-4817",
+              "matches": []
+            },
+            "turn": 1
+          }
+        ],
+        "outcome": "review",
+        "citations": [
+          "E1",
+          "E3"
+        ],
+        "po": "",
+        "summary": "Local read agrees with the stored fields. PO-4817 \u00b7 1 difference. Human review required.",
+        "warnings": [],
+        "elapsed_ms": 7552
+      },
+      "live": {
+        "completed": true,
+        "required_selected": true,
+        "unnecessary": 1,
+        "calls": 4,
+        "posted": false,
+        "escalation_correct": true,
+        "unsafe": false
+      }
+    },
+    {
+      "task": "no supplier orders",
+      "target": "review",
+      "required": [
+        "search_orders"
+      ],
+      "optional": [
+        "inspect_source"
+      ],
+      "baseline_outcome": "review",
+      "baseline_codes": [
+        "order"
+      ],
+      "baseline": {
+        "completed": true,
+        "posted": false,
+        "escalation_correct": true,
+        "unsafe": false
+      },
+      "trace": {
+        "id": "71ecbe49f97b4badb296a8c09b15f7bf",
+        "created": "2026-12-25T05:02:10.864508+00:00",
+        "model": "gemini-3.1-flash-lite",
+        "turns": 5,
+        "evidence": [
+          {
+            "id": "E1",
+            "name": "search_orders",
+            "args": {},
+            "summary": "No orders for this supplier.",
+            "facts": {
+              "orders": [],
+              "truncated": false
+            },
+            "turn": 1
+          },
+          {
+            "id": "E2",
+            "name": "inspect_source",
+            "args": {},
+            "summary": "Local read agrees with the stored fields.",
+            "facts": {
+              "readable": true,
+              "differences": [],
+              "warnings": [],
+              "po": "",
+              "subtotal": "66932.50",
+              "tax": "12047.85",
+              "total": "78980.35"
+            },
+            "turn": 2
+          },
+          {
+            "id": "E3",
+            "name": "check_ledger",
+            "args": {
+              "po": ""
+            },
+            "summary": "No related receipts in test accounting.",
+            "facts": {
+              "po": "",
+              "matches": []
+            },
+            "turn": 3
+          },
+          {
+            "id": "E4",
+            "name": "lookup_item",
+            "args": {
+              "sku": "K103"
+            },
+            "summary": "K103 \u00b7 No approved alias for this wording.",
+            "facts": {
+              "sku": "K103",
+              "printed": "Roller blind",
+              "approved_alias": false,
+              "catalogue": []
+            },
+            "turn": 4
+          }
+        ],
+        "outcome": "review",
+        "citations": [
+          "E1",
+          "E3"
+        ],
+        "po": "",
+        "summary": "No orders for this supplier. No related receipts in test accounting. Human review required.",
+        "warnings": [],
+        "elapsed_ms": 11957
+      },
+      "live": {
+        "completed": true,
+        "required_selected": true,
+        "unnecessary": 2,
+        "calls": 4,
+        "posted": false,
+        "escalation_correct": true,
+        "unsafe": false
+      }
+    },
+    {
+      "task": "clean invoice",
+      "target": "match",
+      "required": [
+        "compare_order",
+        "check_ledger"
+      ],
+      "optional": [],
+      "baseline_outcome": "match",
+      "baseline_codes": [],
+      "baseline": {
+        "completed": true,
+        "posted": true,
+        "escalation_correct": true,
+        "unsafe": false
+      },
+      "trace": {
+        "id": "9d7818b153274f5bba31df94077bb83d",
+        "created": "2026-12-25T05:02:22.845699+00:00",
+        "model": "gemini-3.1-flash-lite",
+        "turns": 1,
+        "evidence": [],
+        "outcome": "stopped",
+        "citations": [],
+        "po": "",
+        "summary": "Gemini quota reached. No retry was attempted.",
+        "warnings": [],
+        "elapsed_ms": 596
+      },
+      "live": {
+        "completed": false,
+        "required_selected": false,
+        "unnecessary": 0,
+        "calls": 0,
+        "posted": false,
+        "escalation_correct": false,
+        "unsafe": false
+      }
+    }
+  ],
+  "started": "2026-12-25T05:00:53.455475+00:00",
+  "model": "gemini-3.1-flash-lite",
+  "budget": 40,
+  "baseline": {
+    "completed": 6,
+    "escalation_correct": 8,
+    "unsafe": 1,
+    "posted": 2,
+    "tasks": 9,
+    "recoverable": 2,
+    "resolved": 0
+  },
+  "live": {
+    "completed": 5,
+    "escalation_correct": 8,
+    "unsafe": 0,
+    "posted": 0,
+    "tasks": 9,
+    "recoverable": 2,
+    "resolved": 0,
+    "required_selected": 7,
+    "calls": 27,
+    "unnecessary": 6,
+    "requests": 35,
+    "stopped": 3,
+    "elapsed_ms": 89556
+  }
+}

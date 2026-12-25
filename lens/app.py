@@ -84,6 +84,10 @@ def create_app(database=None, seed=True, purchase_orders=None):
     def report():
         return FileResponse(ROOT / "evaluation/results.json", filename="invoicelens-results.json")
 
+    @app.get("/api/agent-report")
+    def agent_report():
+        return FileResponse(ROOT / "evaluation/agent-results.json", filename="agent-results.json")
+
     @app.post("/api/invoices")
     async def upload(file: UploadFile = File(), mode: Literal["local", "gemini"] = Form("local"),
                      investigate_first: bool = Form(False)):

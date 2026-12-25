@@ -4,6 +4,7 @@ import { HStack } from '@astryxdesign/core/HStack'
 import { Button } from '@astryxdesign/core/Button'
 import { amount, formatDate, title, type Invoice, type Order, type Workspace } from '../api'
 import { Mark } from '../ui'
+import { AgentResults } from './agent-results'
 
 export function Orders({data, choose}:{data:Workspace; choose:(po:string)=>void}) {
   return <article className="records">
@@ -53,13 +54,15 @@ export function Evaluation({data}:{data:Workspace}) {
   if (!r) return <section className="empty">Generate a local evaluation report to see results.</section>
   return <article className="records evaluation">
     <h1>Evaluation</h1>
-    <p>Recorded run on {r.invoices} synthetic invoices. The local reader uses a fixed layout. This run did not use Gemini.</p>
+    <AgentResults/>
+    <h2>Document reading</h2>
+    <p>Separate run on {r.invoices} synthetic invoices. The local reader uses a fixed layout. This run did not use Gemini.</p>
     <dl className="scores">
       <section><dt>Planted errors identified</dt><dd>{r.caught} / {r.planted}</dd></section>
       <section><dt>Fields read correctly</dt><dd>{r.accuracy}%</dd></section>
       <section><dt>Incorrect approvals</dt><dd>{r.unsafe}</dd></section>
     </dl>
-    <h2>Document reading</h2>
+    <h3>Accuracy by format</h3>
     <table className="items">
       <thead><tr><th>Format</th><th>Invoices</th><th>Correct fields</th><th>Accuracy</th><th>Errors found</th></tr></thead>
       <tbody>{Object.entries(r.formats).map(([key,v])=><tr key={key}>

@@ -73,7 +73,7 @@ export function Verdict({report:r}:{report:Investigation}) {
       <small>{r.model}</small><small>{r.turns} {r.turns===1?'request':'requests'}</small>
       <small>{(r.elapsed_ms/1000).toFixed(1)} s</small>
     </HStack>
-    {r.warnings.map((warning,i)=><p key={i} className="trace-warning">{warning}</p>)}
+    {r.warnings.map((warning,i)=><p key={i} className="trace-warning">{warning.replace('Retrying once','Retried once')}</p>)}
   </section>
 }
 

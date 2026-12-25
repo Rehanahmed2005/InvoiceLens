@@ -206,7 +206,7 @@ mark .lucide {width:.875rem;height:.875rem}
 .scores {grid-template-columns:repeat(3,minmax(0,1fr));padding-block:var(--space-lg);border-block:1px solid var(--border)}
 .scores dd {font-size:var(--text-display);font-weight:550;margin-top:var(--space-xs)}
 .evaluation {max-width:66rem}
-.evaluation h2 {margin:var(--space-gap) 0 var(--space-sm)}
+.evaluation>h2 {margin:var(--space-gap) 0 var(--space-sm)}
 .evaluation .btn {width:fit-content}
 .evaluation .items th:first-child {width:auto}
 .evaluation .items th:last-child,.evaluation .items td:last-child,dialog .items td:last-child,dialog .items th:last-child {text-align:right}
@@ -397,3 +397,25 @@ dialog .disclosure {font-size:var(--text-sm);overflow-wrap:anywhere}
   .sample small {text-align:end}
 }
 @media print {.investigate-row {display:none}}
+
+.trials th:first-child,.trials td {width:33%}
+.evaluation .trials+p {margin-top:var(--space-md)}
+.study {margin-bottom:var(--space-lg)}
+.study header,.study button {display:grid;align-items:center;gap:var(--space-sm)}
+.study header {grid-template-columns:1fr auto;padding-bottom:var(--space-sm);border-bottom:1px solid var(--border)}
+.study button {width:100%;grid-template-columns:1fr auto 12rem auto;border-bottom:1px solid var(--color-rule);
+  padding:var(--space-sm) var(--space-xs)}
+.study button:hover {background:var(--color-paper-2)}
+.study button svg {color:var(--color-muted)}
+.study b {text-align:right}
+.study .met {color:var(--positive)}
+.study .miss {color:var(--warning)}
+.evaluation h3+.items {margin-top:var(--space-sm)}
+.recorded-case p {margin-top:var(--space-2xs)}
+@media screen and (max-width:44rem) {
+  .study button {grid-template-columns:minmax(0,1fr) auto auto;gap:var(--space-2xs) var(--space-xs)}
+  .study strong {grid-column:1/3}
+  .study b {font-size:var(--text-xs)}
+  .study button svg {grid-column:3;grid-row:1/3}
+  .trials td {width:100%}
+}
