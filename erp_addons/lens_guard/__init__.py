@@ -15,4 +15,3 @@ class Move(models.Model):
     lens_key = fields.Char(copy=False)
     lens_order = fields.Char(copy=False)
     _unique_bill = models.Constraint("UNIQUE(lens_key)", "Invoice already imported.")
-

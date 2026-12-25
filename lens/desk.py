@@ -24,7 +24,7 @@ PENDING = {"queued", "authorised"}
 
 
 class Action(BaseModel):
-    action: Literal["approve", "reject", "retry"]
+    action: Literal["approve", "reject", "retry", "local"]
     note: str = Field(default="", max_length=500)
     confirmation: str = ""
     run: str = ""
@@ -59,7 +59,8 @@ def revision(q):
 
 def restart(job):
     if job.get("trace") or job["events"]:
-        job["previous"].append(dict(trace=job.pop("trace", None), events=job["events"], summary=job["summary"]))
+        job["previous"].append(dict(mode=job["mode"], trace=job.pop("trace", None),
+                                    events=job["events"], summary=job["summary"]))
     job.update(status="queued", summary="Awaiting investigation.", events=[], decision=None, run=uid())
 
 
@@ -142,15 +143,11 @@ class Desk:
                 raise HTTPException(503, "Could not verify suppliers in Odoo. Start ./erp and check the mappings.") from exc
             with self.store.transaction() as q:
                 commit_books(q, after)
-                changed = {v.id for v in after.vendors[len(before.vendors):]}
-                changed.update(o.vendor for o in after.orders[len(before.orders):])
-                ids = {r.order for r in after.receipts[len(before.receipts):] + after.history[len(before.history):]}
-                changed.update(o.vendor for o in after.orders if o.id in ids)
                 for job in jobs(q):
                     if job["status"] not in {"waiting", "ready", "hold", "failed"} or not job.get("doc"):
                         continue
-                    supplier = after.supplier(Invoice(**job["doc"]))
-                    if supplier and supplier.id in changed:
+                    doc = Invoice(**job["doc"])
+                    if before.scope(doc) != after.scope(doc):
                         restart(job)
                         put(q, job)
         self.wake.set()
@@ -264,7 +261,7 @@ class Desk:
             summary = finding(doc, result, records, summary)
         job.update(status=status, decision=result, summary=summary)
         with self.store.transaction() as q:
-            if rev != revision(q):
+            if rev != revision(q) and records.scope(doc) != books(q).scope(doc):
                 restart(job)
             elif status == "ready":
                 # A second rendition may hash differently but carry the same business identity.
@@ -284,7 +281,13 @@ class Desk:
                 job = read(q, key)
                 records = books(q)
             status = job["status"]
-            if action.action == "retry":
+            if action.action == "local":
+                if (status != "failed" or job["mode"] == "rules" or job["run"] != action.run
+                        or not job.get("doc")):
+                    raise HTTPException(409, "Local recovery needs a failed investigation with a saved transcription.")
+                restart(job)
+                job["mode"] = "rules"
+            elif action.action == "retry":
                 if status == "unconfirmed":
                     job.update(status="authorised", summary="Checking the previous submission.")
                 elif status in RETRY:

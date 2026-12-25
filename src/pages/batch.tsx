@@ -16,7 +16,7 @@ type Evidence = { id:string;tool:string;turn?:number;data:Partial<Vendor> & {
 }}
 type Step = { type:string;entry?:Evidence;message?:string;name?:string;turn?:number }
 type Job = {id:string;run:string;file:string;status:string;summary:string;mode:string;doc?:Document
-  events:Step[];previous:{summary:string;events:Step[]}[];posting:string[];note?:string;created:string;reviewed?:string
+  events:Step[];previous:{summary:string;events:Step[];mode?:string;trace?:{model:string}}[];posting:string[];note?:string;created:string;reviewed?:string
   decision?:{order:string;balance:Record<string,{accepted:string;billed:string;ordered:string}>}
   trace?:{model:string;turns:number;elapsed_ms:number;citations:string[]}
   proof?:{entry:string;id:number;debit_inr:string;credit_inr:string;payment:string}
@@ -68,7 +68,7 @@ function Stage({job}:{job:Job}) {
     {good?<CheckCircle2/>:!active(job)&&<CircleAlert/>}{stages[job.status]}</small>
 }
 
-function Review({job:j,open,retry,busy}:{job:Job;open:(m:Modal)=>void;retry:()=>void;busy:boolean}) {
+function Review({job:j,open,retry,busy}:{job:Job;open:(m:Modal)=>void;retry:(action:'local'|'retry')=>void;busy:boolean}) {
   const d=j.doc, last=j.events.at(-1), trace=j.trace
   const review=['hold','failed','waiting'].includes(j.status)
   const progress=last?.type==='request'?'Gemini request '+last.turn :
@@ -86,6 +86,8 @@ function Review({job:j,open,retry,busy}:{job:Job;open:(m:Modal)=>void;retry:()=>
         {j.status==='ready' && <p>{d?.currency==='INR'?'Review the original before authorising this bill.':
           'Foreign currency matched. Posting is blocked until a verified exchange rate is available.'}</p>}
         {j.status==='waiting' && <p>Import the missing record to resume this investigation.</p>}
+        {j.status==='failed' && d && j.mode!=='rules' && <p>Use the saved fields for a separate check without Gemini.
+          <button type="button" className="link" disabled={busy} onClick={()=>retry('local')}>Run local checks</button></p>}
         {j.status==='investigating' && <p>{progress}</p>}
         {j.note && <p>Reviewer · {j.note}</p>}
         {j.proof && <p>{j.proof.entry} · #{j.proof.id} · Debit {amount(j.proof.debit_inr)} · Credit {amount(j.proof.credit_inr)} · Unpaid</p>}
@@ -107,14 +109,14 @@ function Review({job:j,open,retry,busy}:{job:Job;open:(m:Modal)=>void;retry:()=>
       <p className="batch-totals">{d.date} · Subtotal {amount(d.subtotal,d.currency)} · Tax {amount(d.tax,d.currency)}</p>
       {d.uncertain.map((u,i)=><p key={i}>{u}</p>)}</>}
       {j.posting.length>0 && <><h2>Odoo submission</h2>{j.posting.map((s,i)=><p key={i}>{s}</p>)}</>}
-      {j.previous.map((r,k)=><details key={k} className="batch-previous"><summary>Earlier run · {r.summary}</summary>
+      {j.previous.map((r,k)=><details key={k} className="batch-previous"><summary>Earlier run · {r.trace?.model||'Local checks'} · {r.summary}</summary>
         {r.events.map((s,i)=>s.entry?<EvidenceRow key={i} entry={s.entry} cited={false}/>:null)}</details>)}
     </div>
     {(review||j.status==='ready'||j.status==='unconfirmed') && <footer className="decision">
       {j.status!=='unconfirmed' && <button className="btn reject" onClick={()=>open('reject')}>Reject invoice</button>}
       {j.status==='ready' ? <button className="btn primary" disabled={d?.currency!=='INR'||busy}
         onClick={()=>open('approve')}>Approve &amp; post</button> :
-      <button className="btn" disabled={busy} onClick={retry}>{j.status==='unconfirmed'?'Reconcile with Odoo':'Retry investigation'}</button>}
+      <button className="btn" disabled={busy} onClick={()=>retry('retry')}>{j.status==='unconfirmed'?'Reconcile with Odoo':'Retry investigation'}</button>}
     </footer>}
   </article>
 }
@@ -221,7 +223,7 @@ export default function BatchDesk(){
           <b>{j.doc && amount(j.doc.total,j.doc.currency)}</b><small>{j.doc?.number||j.file}</small><Stage job={j}/></button>)}</div>
         <button className="btn" onClick={()=>show('records')}>Import records</button>
       </aside>
-      {job?<Review key={job.id} job={job} open={show} retry={()=>act('retry')} busy={busy}/>:<p className="empty">No invoices match.</p>}
+      {job?<Review key={job.id} job={job} open={show} retry={act} busy={busy}/>:<p className="empty">No invoices match.</p>}
     </div>}
     </section>
     {modal && <Dialog wide={modal==='original'} close={()=>{if(!busy)show('')}}

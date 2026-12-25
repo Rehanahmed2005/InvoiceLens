@@ -152,4 +152,3 @@ async def examine(doc, books, erp, progress=None, *, transient_retries=2):
             return event["report"] | {"decision": evidence.decision}
         if progress:
             progress(event)
-

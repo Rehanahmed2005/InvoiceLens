@@ -96,6 +96,16 @@ class Books(BaseModel):
     def purchases(self, supplier):
         return [o for o in self.orders if supplier and o.vendor == supplier.id]
 
+    def scope(self, doc):
+        """All records that can change this invoice, including a printed PO owned elsewhere."""
+        supplier = self.supplier(doc)
+        orders = self.purchases(supplier)
+        codes = {o.id for o in orders}
+        printed = next((o for o in self.orders if identifier(o.id) == identifier(doc.po)), None)
+        return (supplier, orders, printed,
+                [r for r in self.receipts if r.order in codes],
+                [h for h in self.history if h.order in codes])
+
 
 def clean(raw: Invoice):
     raw = raw.model_copy(deep=True)

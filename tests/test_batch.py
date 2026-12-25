@@ -2,6 +2,7 @@
 import asyncio
 import json
 import tempfile
+import threading
 import unittest
 from contextlib import ExitStack
 from pathlib import Path
@@ -229,4 +230,50 @@ class DeskWorkflow(unittest.TestCase):
             self.client.post("/api/desk/batch", data={"mode":"agent"}, files=files).raise_for_status()
             self.assertTrue(all(j["status"] == "failed" for j in settled(self.client)))
             self.assertEqual(generate.await_count, 1)
+            first = settled(self.client)[0]
+            self.action(first, "local").raise_for_status()
+            recovered = settled(self.client)[0]
+            self.assertEqual(recovered["mode"], "rules")
+            self.assertEqual(recovered["previous"][0]["trace"]["outcome"], "stopped")
+            self.assertEqual(self.action(first).status_code, 409)
+            self.assertEqual(generate.await_count, 1)
+            self.assertEqual(self.erp.count, 0)
+            self.assertEqual(self.action(recovered, "local").status_code, 409)
 
+    def _import_during_investigation(self, *, related):
+        case = fixture("dev", 6, "missing receipt" if related else "intact")
+        self.records(case["records"]).raise_for_status()
+        po = case["doc"]["po"]
+        started, imported = threading.Event(), threading.Event()
+        first = turn(("orders", {}), ("acceptances", {"po":po}), ("history", {}), ("ledger", {}))
+        ready = turn(("finish", {"outcome":"ready", "po":po, "citations":["E1","E2","E3","E4"]}))
+        missing = turn(("finish", {"outcome":"missing receipt", "po":"", "citations":["E1","E2"]}))
+        replies = iter([first, missing, first, ready] if related else [first, ready])
+
+        async def model(*args):
+            started.set()
+            self.assertTrue(await asyncio.to_thread(imported.wait, 5))
+            return next(replies)
+
+        with patch("lens.desk.configured", return_value=True), patch("lens.investigate.generate", side_effect=model) as generate:
+            self.client.post("/api/desk/batch", data={"mode":"agent"},
+                             files={"files":("sample.pdf", pdf(case))}).raise_for_status()
+            self.assertTrue(started.wait(5))
+            if related:
+                change = {"receipts": fixture("dev", 6, "intact")["records"]["receipts"]}
+            else:
+                change = fixture("dev", 7, "intact")["records"]
+            try:
+                self.records(change).raise_for_status()
+            finally:
+                imported.set()
+            job = settled(self.client)[0]
+            self.assertEqual(job["status"], "ready")
+            self.assertEqual(len(job["previous"]), int(related))
+            self.assertEqual(generate.await_count, 4 if related else 2)
+
+    def test_unrelated_import_keeps_inflight_decision(self):
+        self._import_during_investigation(related=False)
+
+    def test_matching_receipt_invalidates_inflight_decision(self):
+        self._import_during_investigation(related=True)
