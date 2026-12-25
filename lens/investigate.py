@@ -60,11 +60,11 @@ class Stop(Exception):
     """Messages from the application only. Never include raw upstream responses."""
 
 
-async def generate(model, contents):
+async def generate(model, contents, system=SYSTEM, functions=FUNCTIONS):
     if not configured():
         raise Stop("Gemini is disabled. Check local configuration.")
-    payload = {"systemInstruction": {"parts": [{"text": SYSTEM}]}, "contents": contents,
-               "tools": [{"functionDeclarations": FUNCTIONS}],
+    payload = {"systemInstruction": {"parts": [{"text": system}]}, "contents": contents,
+               "tools": [{"functionDeclarations": functions}],
                "toolConfig": {"functionCallingConfig": {"mode": "ANY"}},
                "generationConfig": {"maxOutputTokens": 2048}}
     url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
@@ -87,9 +87,29 @@ async def generate(model, contents):
 
 async def investigate(agent, item, *, turn_limit=MAX_TURNS):
     """Yield NDJSON-ready progress as operations happen. No replay or synthetic delays."""
-    model = os.getenv("GEMINI_MODEL", MODEL)
     evidence = Evidence(agent, item)
     invoice_id = item["id"]
+    async for event in run_tools(evidence, turn_limit=turn_limit):
+        if event["type"] != "done":
+            yield event
+            continue
+        public = event["report"]
+        if not agent.store.record_run(invoice_id, public, release=public["outcome"] == "match"):
+            yield {"type": "conflict", "message": "Invoice or order already handled. Refresh to check its status."}
+            return
+        if public["outcome"] == "match":
+            try:
+                receipt = await agent.submit(invoice_id)
+                yield {"type": "receipt", "receipt": receipt["receipt"]}
+            except (HTTPException, httpx.HTTPError):
+                yield {"type": "pending"}
+        yield event
+
+
+async def run_tools(evidence, *, turn_limit=MAX_TURNS, policy=None):
+    """Shared bounded runner. Each workflow supplies its own evidence and verifier."""
+    model = os.getenv("GEMINI_MODEL", MODEL)
+    outcomes = policy[2] if policy else OUTCOMES
     started = time.monotonic()
     public = dict(id=uid(), created=now(), model=model, turns=0, evidence=evidence.entries,
                   outcome="stopped", citations=[], po="", summary="")
@@ -106,7 +126,8 @@ async def investigate(agent, item, *, turn_limit=MAX_TURNS):
             yield {"type": "request", "turn": turn, "model": model}
             remaining = SECONDS - (time.monotonic() - started)
             try:
-                content = await asyncio.wait_for(generate(model, contents), timeout=remaining)
+                request = generate(model, contents, *policy[:2]) if policy else generate(model, contents)
+                content = await asyncio.wait_for(request, timeout=remaining)
             except (Stop, httpx.TimeoutException) as error:
                 timed_out = isinstance(error, httpx.TimeoutException)
                 if (not timed_out and "(503)" not in str(error)) or retried or turn == turn_limit:
@@ -126,7 +147,7 @@ async def investigate(agent, item, *, turn_limit=MAX_TURNS):
                     raise Stop("A decision must follow its evidence.")
                 args = calls[0]["args"]
                 outcome, po, refs = args["outcome"], args["po"], args["citations"]
-                if (set(args) != {"outcome", "po", "citations"} or outcome not in OUTCOMES
+                if (set(args) != {"outcome", "po", "citations"} or outcome not in outcomes
                         or not isinstance(refs, list) or not isinstance(po, str)
                         or any(not isinstance(r, str) for r in refs)):
                     raise Stop("The decision was incomplete.")
@@ -144,7 +165,7 @@ async def investigate(agent, item, *, turn_limit=MAX_TURNS):
                         reply["id"] = calls[0]["id"]
                     contents.extend([content, {"role": "user", "parts": [{"functionResponse": reply}]}])
                     continue
-                public.update(outcome=outcome, po=po if outcome in ("match", "link", "alias") else "",
+                public.update(outcome=outcome, po=po if outcome in ("match", "link", "alias", "ready") else "",
                               citations=refs, summary=summary)
                 break
             if len(evidence.entries) + len(calls) > MAX_TOOLS:
@@ -178,13 +199,4 @@ async def investigate(agent, item, *, turn_limit=MAX_TURNS):
     except (KeyError, TypeError, ValueError, AttributeError, IndexError):
         public["summary"] = "A call or conclusion failed validation. Check the evidence manually."
     public["elapsed_ms"] = round(1000 * (time.monotonic() - started))
-    if not agent.store.record_run(invoice_id, public, release=public["outcome"] == "match"):
-        yield {"type": "conflict", "message": "Invoice or order already handled. Refresh to check its status."}
-        return
-    if public["outcome"] == "match":
-        try:
-            receipt = await agent.submit(invoice_id)
-            yield {"type": "receipt", "receipt": receipt["receipt"]}
-        except (HTTPException, httpx.HTTPError):
-            yield {"type": "pending"}
     yield {"type": "done", "report": public}
